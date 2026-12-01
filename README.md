@@ -44,7 +44,7 @@ pytest
 |---|---|---|
 | 1 | Problem definition and literature review | Done |
 | 2 | Proposal, scope, and risk plan | Done |
-| 3 | Architecture, requirements, repository, synthetic data | Done |
+| 3 | Architecture, requirements, repository, synthetic data | Done (tag unit-3) |
 | 4 | Authentication, roles, and roadmap backend; first demo | Planned |
 | 5 | Cohort guidance engine | Planned |
 | 6 | Mentor dashboard and integration | Planned |
