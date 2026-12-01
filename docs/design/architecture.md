@@ -25,3 +25,9 @@ A trust boundary separates the browser from the server. Authorization decisions 
 | M5 | Admin console | Cohort and mentor records, caps, run command | Assignment runs, disparity report, audit view | Admin-only policies; triggers M3 |
 | M6 | Consent and audit | Consent choices, overrides, access to sensitive tables | Consent flags used by policies; append-only audit entries | Database policies and triggers; insert-only audit table |
 | M7 | Synthetic data generator | Cohort size, mentor count, specialty weights, random seed | CSV files: students, mentors, roadmap steps, progress | Python with Faker and pandas; fixed seed for repeatable tests |
+
+## Database design
+
+![Entity-relationship diagram](../../design/er-diagram.png)
+
+Students, mentors, and administrators share one `profiles` table holding their role, so every access policy checks a single place. Guidance runs write `readiness_scores` and `assignments` keyed by `run_id`, which preserves history for comparing runs. `consents`, `overrides`, and `audit_log` hold the data the ethical design depends on. Every table has Row Level Security enabled.
