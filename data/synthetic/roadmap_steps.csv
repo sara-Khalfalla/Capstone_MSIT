@@ -1,0 +1,35 @@
+step_id,phase,phase_name,title,due_date
+P1-01,1,Early Preparation,Research specialties and programs,2026-06-15
+P1-02,1,Early Preparation,Meet assigned residency mentor,2026-06-22
+P1-03,1,Early Preparation,Draft curriculum vitae,2026-07-01
+P1-04,1,Early Preparation,Plan licensing exam timeline,2026-07-01
+P2-05,2,Application Preparation,Request letters of recommendation,2026-07-31
+P2-06,2,Application Preparation,Draft personal statement,2026-08-10
+P2-07,2,Application Preparation,Request performance evaluation letter,2026-08-15
+P2-08,2,Application Preparation,Obtain exam score transcripts,2026-08-20
+P2-09,2,Application Preparation,Finalize curriculum vitae,2026-08-25
+P3-10,3,Application Opening,Create application service account,2026-09-04
+P3-11,3,Application Opening,Complete application form,2026-09-14
+P3-12,3,Application Opening,Upload supporting documents,2026-09-19
+P3-13,3,Application Opening,Assign letters to programs,2026-09-24
+P4-14,4,Exam Completion and Submission,Pass clinical knowledge exam,2026-09-29
+P4-15,4,Exam Completion and Submission,Meet communication skills requirement,2026-09-29
+P4-16,4,Exam Completion and Submission,Submit applications to programs,2026-10-04
+P4-17,4,Exam Completion and Submission,Verify application completeness,2026-10-09
+P5-18,5,Interview Season,Prepare for interviews,2026-10-19
+P5-19,5,Interview Season,Schedule interviews,2026-11-08
+P5-20,5,Interview Season,Complete interviews,2027-01-07
+P5-21,5,Interview Season,Send post-interview communications,2027-01-12
+P6-22,6,Credential Verification,Request credential verification,2026-11-28
+P6-23,6,Credential Verification,Confirm graduation documents,2026-12-08
+P6-24,6,Credential Verification,Complete certification requirements,2027-01-17
+P7-25,7,Mid-Season Review,Review interview count with mentor,2026-12-18
+P7-26,7,Mid-Season Review,Decide on supplemental or alternative pathway,2026-12-28
+P8-27,8,Ranking and Match Week,Register for the Match,2026-10-29
+P8-28,8,Ranking and Match Week,Build rank order list,2027-01-27
+P8-29,8,Ranking and Match Week,Certify rank order list,2027-02-06
+P8-30,8,Ranking and Match Week,Complete Match Week readiness review,2027-02-16
+P8-31,8,Ranking and Match Week,Report Match outcome,2027-02-26
+P9-32,9,Post-Match and Residency Preparation,Complete onboarding paperwork,2027-03-28
+P9-33,9,Post-Match and Residency Preparation,Obtain visa or licensing documents,2027-04-27
+P9-34,9,Post-Match and Residency Preparation,Prepare for residency start,2027-05-27
