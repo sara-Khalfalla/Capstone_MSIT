@@ -57,3 +57,11 @@ def test_progress_statuses_are_valid():
     statuses = set(tables()["progress"]["status"])
     assert statuses <= {"completed", "missed", "pending"}
     assert {"completed", "missed", "pending"} <= statuses
+
+
+def test_each_specialty_has_seats_for_first_choice_demand():
+    t = tables()
+    demand = t["students"]["first_choice_specialty"].value_counts()
+    seats = t["mentors"].groupby("specialty")["caseload_cap"].sum()
+    for specialty, wanted in demand.items():
+        assert seats[specialty] >= wanted, specialty
