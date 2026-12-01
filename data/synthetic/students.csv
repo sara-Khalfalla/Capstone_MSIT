@@ -1,0 +1,501 @@
+student_id,name,email,applicant_type,needs_visa_sponsorship,first_choice_specialty,second_choice_specialty,consent_share_with_mentor
+S0001,Michael Marsh,michael.marsh.1@example.edu,Non-US citizen IMG,True,Family Medicine,Neurology,False
+S0002,Molly Webb,molly.webb.2@example.edu,US citizen IMG,False,General Surgery,Psychiatry,True
+S0003,Anna Webb,anna.webb.3@example.edu,US citizen IMG,False,Family Medicine,Pediatrics,True
+S0004,Catherine Martin,catherine.martin.4@example.edu,Non-US citizen IMG,True,Pediatrics,Pathology,True
+S0005,Sara Weiss,sara.weiss.5@example.edu,Non-US citizen IMG,True,Family Medicine,Anesthesiology,True
+S0006,James Hernandez,james.hernandez.6@example.edu,US citizen IMG,False,Family Medicine,Pathology,True
+S0007,Barbara Anderson,barbara.anderson.7@example.edu,Non-US citizen IMG,True,Emergency Medicine,Psychiatry,True
+S0008,Sheila Nguyen,sheila.nguyen.8@example.edu,US citizen IMG,False,Internal Medicine,Pathology,True
+S0009,Edwin Sellers,edwin.sellers.9@example.edu,Non-US citizen IMG,True,General Surgery,Pediatrics,True
+S0010,Tiffany Davis,tiffany.davis.10@example.edu,Non-US citizen IMG,True,Psychiatry,Neurology,True
+S0011,Charles Lee,charles.lee.11@example.edu,US citizen IMG,False,Family Medicine,Pediatrics,True
+S0012,Joseph Little,joseph.little.12@example.edu,US citizen IMG,False,Family Medicine,Neurology,True
+S0013,Cynthia Espinoza,cynthia.espinoza.13@example.edu,US citizen IMG,False,Family Medicine,Neurology,True
+S0014,Hannah Serrano,hannah.serrano.14@example.edu,Non-US citizen IMG,True,Obstetrics and Gynecology,Emergency Medicine,True
+S0015,Elizabeth Davis,elizabeth.davis.15@example.edu,Non-US citizen IMG,True,Family Medicine,Pathology,True
+S0016,Susan Kirby,susan.kirby.16@example.edu,US citizen IMG,False,Anesthesiology,Pediatrics,True
+S0017,Kyle Riley,kyle.riley.17@example.edu,US citizen IMG,False,Anesthesiology,Internal Medicine,True
+S0018,Mark Robbins,mark.robbins.18@example.edu,US citizen IMG,False,Family Medicine,Neurology,True
+S0019,Timothy Reilly,timothy.reilly.19@example.edu,Non-US citizen IMG,True,Internal Medicine,Obstetrics and Gynecology,True
+S0020,Patrick Beltran,patrick.beltran.20@example.edu,US citizen IMG,False,Psychiatry,General Surgery,True
+S0021,Nicholas Robinson,nicholas.robinson.21@example.edu,US citizen IMG,False,Internal Medicine,Family Medicine,True
+S0022,Eric Baker,eric.baker.22@example.edu,Non-US citizen IMG,False,Internal Medicine,Family Medicine,True
+S0023,Thomas Jones,thomas.jones.23@example.edu,US citizen IMG,False,Emergency Medicine,Anesthesiology,True
+S0024,Brittany Orr,brittany.orr.24@example.edu,US citizen IMG,False,Internal Medicine,General Surgery,True
+S0025,Alyssa Ramirez,alyssa.ramirez.25@example.edu,Non-US citizen IMG,False,Obstetrics and Gynecology,Emergency Medicine,True
+S0026,Michael Ramirez,michael.ramirez.26@example.edu,US citizen IMG,False,Internal Medicine,Emergency Medicine,True
+S0027,Paul Kirby,paul.kirby.27@example.edu,US citizen IMG,False,Family Medicine,Obstetrics and Gynecology,True
+S0028,Cassidy Goodwin,cassidy.goodwin.28@example.edu,Non-US citizen IMG,True,Neurology,Internal Medicine,True
+S0029,Kimberly Horton,kimberly.horton.29@example.edu,US citizen IMG,False,Family Medicine,Internal Medicine,True
+S0030,James Mccall,james.mccall.30@example.edu,US citizen IMG,False,Internal Medicine,Family Medicine,True
+S0031,Ian Clark,ian.clark.31@example.edu,US citizen IMG,False,Internal Medicine,General Surgery,True
+S0032,Dylan Barnes,dylan.barnes.32@example.edu,US citizen IMG,False,Internal Medicine,Obstetrics and Gynecology,True
+S0033,Jose Sampson,jose.sampson.33@example.edu,US citizen IMG,False,Internal Medicine,Emergency Medicine,True
+S0034,Zachary Munoz,zachary.munoz.34@example.edu,Non-US citizen IMG,True,Internal Medicine,Emergency Medicine,True
+S0035,Katherine Walker,katherine.walker.35@example.edu,US citizen IMG,False,General Surgery,Psychiatry,False
+S0036,Marcus French,marcus.french.36@example.edu,Non-US citizen IMG,False,Family Medicine,Pathology,True
+S0037,Keith Anderson,keith.anderson.37@example.edu,Non-US citizen IMG,True,Internal Medicine,Obstetrics and Gynecology,True
+S0038,Jesse Norman,jesse.norman.38@example.edu,Non-US citizen IMG,False,Pediatrics,Emergency Medicine,True
+S0039,Isaiah Hanna,isaiah.hanna.39@example.edu,Non-US citizen IMG,True,Emergency Medicine,Internal Medicine,False
+S0040,Kevin Dennis,kevin.dennis.40@example.edu,US citizen IMG,False,Internal Medicine,Psychiatry,True
+S0041,Monique Beck,monique.beck.41@example.edu,US citizen IMG,False,Internal Medicine,Pathology,True
+S0042,Amanda Campbell,amanda.campbell.42@example.edu,US citizen IMG,False,Neurology,Internal Medicine,True
+S0043,Eric Morris,eric.morris.43@example.edu,Non-US citizen IMG,True,Pediatrics,Obstetrics and Gynecology,True
+S0044,Kyle Hobbs,kyle.hobbs.44@example.edu,US citizen IMG,False,Emergency Medicine,General Surgery,True
+S0045,Todd Burke,todd.burke.45@example.edu,US citizen IMG,False,Internal Medicine,General Surgery,True
+S0046,Brooke Mcbride,brooke.mcbride.46@example.edu,Non-US citizen IMG,True,Family Medicine,Neurology,True
+S0047,Alisha Skinner,alisha.skinner.47@example.edu,US citizen IMG,False,Anesthesiology,Pediatrics,True
+S0048,Cynthia Collins,cynthia.collins.48@example.edu,US citizen IMG,False,Internal Medicine,Anesthesiology,True
+S0049,Holly Hogan,holly.hogan.49@example.edu,Non-US citizen IMG,True,Pediatrics,Family Medicine,True
+S0050,Elizabeth Holmes,elizabeth.holmes.50@example.edu,Non-US citizen IMG,False,Family Medicine,Pathology,False
+S0051,Antonio Richardson,antonio.richardson.51@example.edu,US citizen IMG,False,Pediatrics,Anesthesiology,True
+S0052,Matthew Moore,matthew.moore.52@example.edu,US citizen IMG,False,Pathology,Pediatrics,True
+S0053,Robin Hartman,robin.hartman.53@example.edu,US citizen IMG,False,Pathology,Internal Medicine,True
+S0054,Kevin Gilbert,kevin.gilbert.54@example.edu,US citizen IMG,False,Internal Medicine,Neurology,True
+S0055,Kimberly Smith,kimberly.smith.55@example.edu,Non-US citizen IMG,True,Internal Medicine,General Surgery,True
+S0056,Christopher Bryant,christopher.bryant.56@example.edu,Non-US citizen IMG,True,Internal Medicine,General Surgery,False
+S0057,James Ross,james.ross.57@example.edu,US citizen IMG,False,Internal Medicine,Pathology,True
+S0058,Ryan Guzman,ryan.guzman.58@example.edu,US citizen IMG,False,Family Medicine,Pediatrics,True
+S0059,Shari Garrett,shari.garrett.59@example.edu,Non-US citizen IMG,True,Family Medicine,Emergency Medicine,True
+S0060,Jessica Wright,jessica.wright.60@example.edu,US citizen IMG,False,Internal Medicine,Emergency Medicine,True
+S0061,Susan Rodriguez,susan.rodriguez.61@example.edu,Non-US citizen IMG,False,Family Medicine,Neurology,False
+S0062,Brandon Meadows,brandon.meadows.62@example.edu,Non-US citizen IMG,True,Emergency Medicine,Psychiatry,True
+S0063,Kenneth Meza,kenneth.meza.63@example.edu,US citizen IMG,False,Anesthesiology,General Surgery,True
+S0064,Ronald Ortiz,ronald.ortiz.64@example.edu,US citizen IMG,False,Internal Medicine,Neurology,True
+S0065,Julie Olsen,julie.olsen.65@example.edu,Non-US citizen IMG,True,Family Medicine,Pediatrics,True
+S0066,Kathleen Gomez,kathleen.gomez.66@example.edu,Non-US citizen IMG,True,Anesthesiology,General Surgery,True
+S0067,Maria Schaefer,maria.schaefer.67@example.edu,US citizen IMG,False,Family Medicine,Internal Medicine,True
+S0068,Todd Lawson,todd.lawson.68@example.edu,US citizen IMG,False,Pathology,Emergency Medicine,True
+S0069,Jonathan Shannon,jonathan.shannon.69@example.edu,US citizen IMG,False,Emergency Medicine,Pediatrics,True
+S0070,Susan White,susan.white.70@example.edu,Non-US citizen IMG,True,Internal Medicine,Family Medicine,False
+S0071,Cindy Bryant,cindy.bryant.71@example.edu,Non-US citizen IMG,True,Internal Medicine,Psychiatry,True
+S0072,Brenda Gilbert,brenda.gilbert.72@example.edu,US citizen IMG,False,Internal Medicine,Psychiatry,True
+S0073,Billy Willis,billy.willis.73@example.edu,Non-US citizen IMG,True,Obstetrics and Gynecology,Anesthesiology,True
+S0074,Sarah Knight,sarah.knight.74@example.edu,US citizen IMG,False,Internal Medicine,General Surgery,False
+S0075,Scott Patel,scott.patel.75@example.edu,Non-US citizen IMG,True,Obstetrics and Gynecology,Pathology,True
+S0076,Michael Cox,michael.cox.76@example.edu,US citizen IMG,False,Internal Medicine,Emergency Medicine,True
+S0077,Geoffrey Patterson,geoffrey.patterson.77@example.edu,US citizen IMG,False,Anesthesiology,Pediatrics,True
+S0078,Michael Ward,michael.ward.78@example.edu,Non-US citizen IMG,True,Anesthesiology,Obstetrics and Gynecology,True
+S0079,Adriana Chase,adriana.chase.79@example.edu,Non-US citizen IMG,True,Internal Medicine,Neurology,True
+S0080,Lisa Skinner,lisa.skinner.80@example.edu,US citizen IMG,False,Family Medicine,Psychiatry,True
+S0081,Donna Davis,donna.davis.81@example.edu,US citizen IMG,False,Family Medicine,Obstetrics and Gynecology,False
+S0082,Brian Burns,brian.burns.82@example.edu,Non-US citizen IMG,True,Family Medicine,Emergency Medicine,True
+S0083,Morgan Simmons,morgan.simmons.83@example.edu,US citizen IMG,False,Internal Medicine,Anesthesiology,True
+S0084,Michelle Coleman,michelle.coleman.84@example.edu,US citizen IMG,False,Emergency Medicine,Psychiatry,True
+S0085,Jeffrey Ruiz,jeffrey.ruiz.85@example.edu,US citizen IMG,False,Pediatrics,Internal Medicine,True
+S0086,Christina Terrell,christina.terrell.86@example.edu,Non-US citizen IMG,True,Internal Medicine,Family Medicine,True
+S0087,Joseph Wright,joseph.wright.87@example.edu,US citizen IMG,False,Neurology,General Surgery,True
+S0088,Leslie Stevens,leslie.stevens.88@example.edu,US citizen IMG,False,Anesthesiology,Emergency Medicine,True
+S0089,Tyler Riley,tyler.riley.89@example.edu,Non-US citizen IMG,True,Pediatrics,Neurology,True
+S0090,Eric Miller,eric.miller.90@example.edu,US citizen IMG,False,Pediatrics,Obstetrics and Gynecology,True
+S0091,Robert Pennington,robert.pennington.91@example.edu,Non-US citizen IMG,True,Internal Medicine,Obstetrics and Gynecology,True
+S0092,Andrew Blankenship,andrew.blankenship.92@example.edu,Non-US citizen IMG,True,Internal Medicine,Obstetrics and Gynecology,True
+S0093,Michael Schmidt,michael.schmidt.93@example.edu,Non-US citizen IMG,False,General Surgery,Anesthesiology,True
+S0094,Elizabeth Baker,elizabeth.baker.94@example.edu,Non-US citizen IMG,True,Internal Medicine,Pediatrics,True
+S0095,Patricia Griffith,patricia.griffith.95@example.edu,US citizen IMG,False,Neurology,Pediatrics,True
+S0096,Donna Johnson,donna.johnson.96@example.edu,Non-US citizen IMG,True,Family Medicine,Internal Medicine,True
+S0097,Jeffery Owens,jeffery.owens.97@example.edu,Non-US citizen IMG,True,Psychiatry,General Surgery,True
+S0098,Donna Fields,donna.fields.98@example.edu,US citizen IMG,False,Internal Medicine,Obstetrics and Gynecology,True
+S0099,Charles Estrada,charles.estrada.99@example.edu,Non-US citizen IMG,True,Internal Medicine,Emergency Medicine,True
+S0100,Alexis Elliott,alexis.elliott.100@example.edu,Non-US citizen IMG,True,Psychiatry,Family Medicine,True
+S0101,Eddie Gross,eddie.gross.101@example.edu,US citizen IMG,False,Anesthesiology,Family Medicine,True
+S0102,Brittany Rodriguez,brittany.rodriguez.102@example.edu,US citizen IMG,False,Internal Medicine,Pathology,True
+S0103,Jessica Dalton,jessica.dalton.103@example.edu,US citizen IMG,False,Family Medicine,Emergency Medicine,True
+S0104,Anthony Mitchell,anthony.mitchell.104@example.edu,US citizen IMG,False,Pathology,Pediatrics,True
+S0105,Megan Black,megan.black.105@example.edu,Non-US citizen IMG,True,Anesthesiology,Psychiatry,False
+S0106,Steven Martinez,steven.martinez.106@example.edu,US citizen IMG,False,Psychiatry,Neurology,True
+S0107,Rachel Griffin,rachel.griffin.107@example.edu,US citizen IMG,False,General Surgery,Pathology,True
+S0108,Jeffery Finley,jeffery.finley.108@example.edu,Non-US citizen IMG,True,Pediatrics,Anesthesiology,True
+S0109,Aaron Knapp,aaron.knapp.109@example.edu,Non-US citizen IMG,True,Neurology,Internal Medicine,True
+S0110,Morgan Cowan,morgan.cowan.110@example.edu,Non-US citizen IMG,False,Anesthesiology,Neurology,True
+S0111,Jonathan Barton,jonathan.barton.111@example.edu,US citizen IMG,False,General Surgery,Family Medicine,True
+S0112,Alison Lynn,alison.lynn.112@example.edu,US citizen IMG,False,Internal Medicine,Psychiatry,True
+S0113,Michelle Powell,michelle.powell.113@example.edu,US citizen IMG,False,Psychiatry,Neurology,True
+S0114,Dennis Johnson,dennis.johnson.114@example.edu,Non-US citizen IMG,True,Family Medicine,Emergency Medicine,False
+S0115,Natalie Rodriguez,natalie.rodriguez.115@example.edu,US citizen IMG,False,Anesthesiology,Psychiatry,True
+S0116,Rodney Young,rodney.young.116@example.edu,US citizen IMG,False,Internal Medicine,Psychiatry,False
+S0117,Mitchell Fisher,mitchell.fisher.117@example.edu,US citizen IMG,False,General Surgery,Neurology,True
+S0118,Robert Perez,robert.perez.118@example.edu,US citizen IMG,False,Family Medicine,Obstetrics and Gynecology,True
+S0119,John Carey,john.carey.119@example.edu,US citizen IMG,False,General Surgery,Obstetrics and Gynecology,True
+S0120,Mikayla Sanders,mikayla.sanders.120@example.edu,US citizen IMG,False,Pathology,Family Medicine,True
+S0121,Jennifer Ingram,jennifer.ingram.121@example.edu,US citizen IMG,False,Internal Medicine,Neurology,True
+S0122,Lisa Jenkins,lisa.jenkins.122@example.edu,US citizen IMG,False,Obstetrics and Gynecology,Psychiatry,False
+S0123,Patricia Roberson,patricia.roberson.123@example.edu,US citizen IMG,False,Family Medicine,Psychiatry,True
+S0124,Brett Brooks,brett.brooks.124@example.edu,US citizen IMG,False,Internal Medicine,Psychiatry,True
+S0125,Laura Adams,laura.adams.125@example.edu,US citizen IMG,False,Neurology,Family Medicine,False
+S0126,Joshua Bennett,joshua.bennett.126@example.edu,US citizen IMG,False,Internal Medicine,Anesthesiology,True
+S0127,Anna Contreras,anna.contreras.127@example.edu,US citizen IMG,False,Family Medicine,Psychiatry,True
+S0128,Heather Johnson,heather.johnson.128@example.edu,Non-US citizen IMG,True,Family Medicine,Emergency Medicine,True
+S0129,Tristan Dixon,tristan.dixon.129@example.edu,Non-US citizen IMG,True,Emergency Medicine,Internal Medicine,True
+S0130,Jacqueline Martinez,jacqueline.martinez.130@example.edu,US citizen IMG,False,General Surgery,Obstetrics and Gynecology,True
+S0131,Thomas Suarez,thomas.suarez.131@example.edu,Non-US citizen IMG,True,Internal Medicine,Anesthesiology,False
+S0132,Lee Johnson,lee.johnson.132@example.edu,Non-US citizen IMG,True,Neurology,General Surgery,True
+S0133,Ronald Sellers,ronald.sellers.133@example.edu,Non-US citizen IMG,False,Psychiatry,Emergency Medicine,True
+S0134,Elizabeth Sellers,elizabeth.sellers.134@example.edu,Non-US citizen IMG,True,Anesthesiology,Family Medicine,True
+S0135,Sean Dean,sean.dean.135@example.edu,US citizen IMG,False,Internal Medicine,Anesthesiology,True
+S0136,Christine Webb,christine.webb.136@example.edu,US citizen IMG,False,General Surgery,Pathology,True
+S0137,Susan King,susan.king.137@example.edu,US citizen IMG,False,Pediatrics,General Surgery,True
+S0138,Priscilla White,priscilla.white.138@example.edu,Non-US citizen IMG,False,Neurology,General Surgery,True
+S0139,Tina Phillips,tina.phillips.139@example.edu,US citizen IMG,False,Family Medicine,Anesthesiology,True
+S0140,Dawn Bates,dawn.bates.140@example.edu,US citizen IMG,False,Pediatrics,Anesthesiology,True
+S0141,John White,john.white.141@example.edu,Non-US citizen IMG,True,Psychiatry,Pediatrics,True
+S0142,Jesse Bauer,jesse.bauer.142@example.edu,Non-US citizen IMG,True,Emergency Medicine,General Surgery,True
+S0143,Sydney Larson,sydney.larson.143@example.edu,US citizen IMG,False,Anesthesiology,Emergency Medicine,True
+S0144,Brandy Thornton,brandy.thornton.144@example.edu,US citizen IMG,False,Emergency Medicine,General Surgery,True
+S0145,Corey Turner,corey.turner.145@example.edu,Non-US citizen IMG,True,Anesthesiology,Neurology,False
+S0146,James Sanchez,james.sanchez.146@example.edu,Non-US citizen IMG,True,Internal Medicine,Pediatrics,True
+S0147,Ashlee Ramos,ashlee.ramos.147@example.edu,US citizen IMG,False,Internal Medicine,Neurology,True
+S0148,Joel Powell,joel.powell.148@example.edu,US citizen IMG,False,Family Medicine,Internal Medicine,True
+S0149,Christian Thompson,christian.thompson.149@example.edu,Non-US citizen IMG,True,Internal Medicine,Emergency Medicine,False
+S0150,John Brown,john.brown.150@example.edu,US citizen IMG,False,Internal Medicine,Pathology,True
+S0151,Pamela Mclaughlin,pamela.mclaughlin.151@example.edu,Non-US citizen IMG,True,Pathology,Pediatrics,True
+S0152,Michael Hendrix,michael.hendrix.152@example.edu,Non-US citizen IMG,False,Neurology,Internal Medicine,True
+S0153,Brian Jones,brian.jones.153@example.edu,US citizen IMG,False,Family Medicine,Emergency Medicine,True
+S0154,Wayne Wood,wayne.wood.154@example.edu,Non-US citizen IMG,True,Pediatrics,Neurology,True
+S0155,Jeffrey Smith,jeffrey.smith.155@example.edu,US citizen IMG,False,Psychiatry,Pediatrics,True
+S0156,Kelsey Owens,kelsey.owens.156@example.edu,US citizen IMG,False,Family Medicine,Psychiatry,True
+S0157,Andrew Bell,andrew.bell.157@example.edu,US citizen IMG,False,Pediatrics,Obstetrics and Gynecology,True
+S0158,Daniel Garcia,daniel.garcia.158@example.edu,Non-US citizen IMG,True,Pediatrics,Obstetrics and Gynecology,True
+S0159,Matthew Patterson,matthew.patterson.159@example.edu,Non-US citizen IMG,True,Internal Medicine,Anesthesiology,False
+S0160,Rebekah Woods,rebekah.woods.160@example.edu,US citizen IMG,False,Obstetrics and Gynecology,Neurology,True
+S0161,April Pratt,april.pratt.161@example.edu,Non-US citizen IMG,True,Internal Medicine,General Surgery,True
+S0162,Max Davis,max.davis.162@example.edu,Non-US citizen IMG,True,Internal Medicine,Family Medicine,True
+S0163,Carly Holland,carly.holland.163@example.edu,US citizen IMG,False,Pediatrics,Internal Medicine,True
+S0164,Laurie Jackson,laurie.jackson.164@example.edu,US citizen IMG,False,Internal Medicine,Family Medicine,True
+S0165,Victor Vega,victor.vega.165@example.edu,US citizen IMG,False,Obstetrics and Gynecology,Anesthesiology,True
+S0166,Gary Young,gary.young.166@example.edu,US citizen IMG,False,Emergency Medicine,Family Medicine,True
+S0167,Amanda Clark,amanda.clark.167@example.edu,US citizen IMG,False,Family Medicine,General Surgery,True
+S0168,Leonard Evans,leonard.evans.168@example.edu,Non-US citizen IMG,True,Internal Medicine,Psychiatry,True
+S0169,Amanda Walker,amanda.walker.169@example.edu,US citizen IMG,False,Internal Medicine,Neurology,True
+S0170,Benjamin Quinn,benjamin.quinn.170@example.edu,Non-US citizen IMG,True,Internal Medicine,Anesthesiology,True
+S0171,Jeffery Welch,jeffery.welch.171@example.edu,US citizen IMG,False,Family Medicine,Emergency Medicine,False
+S0172,Sarah Oliver,sarah.oliver.172@example.edu,US citizen IMG,False,Anesthesiology,Psychiatry,True
+S0173,Kimberly Mcgee,kimberly.mcgee.173@example.edu,Non-US citizen IMG,True,Pediatrics,Neurology,True
+S0174,Emily Williams,emily.williams.174@example.edu,Non-US citizen IMG,True,Psychiatry,General Surgery,True
+S0175,Carlos Copeland,carlos.copeland.175@example.edu,US citizen IMG,False,Pediatrics,Internal Medicine,True
+S0176,Justin Velazquez,justin.velazquez.176@example.edu,Non-US citizen IMG,True,Internal Medicine,Family Medicine,False
+S0177,Victoria Thompson,victoria.thompson.177@example.edu,US citizen IMG,False,Family Medicine,General Surgery,True
+S0178,Gary Gilmore,gary.gilmore.178@example.edu,US citizen IMG,False,Pathology,Obstetrics and Gynecology,False
+S0179,Melissa Dickerson,melissa.dickerson.179@example.edu,US citizen IMG,False,Anesthesiology,Internal Medicine,True
+S0180,Gary Humphrey,gary.humphrey.180@example.edu,Non-US citizen IMG,True,Anesthesiology,Psychiatry,True
+S0181,Sheryl Webb,sheryl.webb.181@example.edu,Non-US citizen IMG,True,Emergency Medicine,Internal Medicine,True
+S0182,Ashley Valdez,ashley.valdez.182@example.edu,Non-US citizen IMG,True,Anesthesiology,Internal Medicine,True
+S0183,Kristina Lopez,kristina.lopez.183@example.edu,Non-US citizen IMG,False,Family Medicine,Emergency Medicine,True
+S0184,Christopher Sanchez,christopher.sanchez.184@example.edu,US citizen IMG,False,Neurology,General Surgery,True
+S0185,Lee Taylor,lee.taylor.185@example.edu,US citizen IMG,False,Psychiatry,General Surgery,False
+S0186,James Harris,james.harris.186@example.edu,Non-US citizen IMG,True,Internal Medicine,Neurology,True
+S0187,Michelle Ayers,michelle.ayers.187@example.edu,Non-US citizen IMG,True,Family Medicine,Emergency Medicine,True
+S0188,Robert Nelson,robert.nelson.188@example.edu,US citizen IMG,False,Pathology,Anesthesiology,True
+S0189,Kimberly Carter,kimberly.carter.189@example.edu,US citizen IMG,False,Psychiatry,Neurology,True
+S0190,Sean Lawrence,sean.lawrence.190@example.edu,Non-US citizen IMG,True,Emergency Medicine,Anesthesiology,True
+S0191,Angela Marshall,angela.marshall.191@example.edu,US citizen IMG,False,Anesthesiology,Psychiatry,False
+S0192,Mary Scott,mary.scott.192@example.edu,Non-US citizen IMG,True,Neurology,Obstetrics and Gynecology,True
+S0193,Krista Garcia,krista.garcia.193@example.edu,US citizen IMG,False,Internal Medicine,Psychiatry,True
+S0194,Cody Thomas,cody.thomas.194@example.edu,US citizen IMG,False,Internal Medicine,Pathology,True
+S0195,Linda Rodriguez,linda.rodriguez.195@example.edu,US citizen IMG,False,Pathology,Pediatrics,True
+S0196,Michael Thompson,michael.thompson.196@example.edu,US citizen IMG,False,Internal Medicine,Obstetrics and Gynecology,True
+S0197,Kimberly Black,kimberly.black.197@example.edu,US citizen IMG,False,Internal Medicine,General Surgery,True
+S0198,Daniel Brown,daniel.brown.198@example.edu,Non-US citizen IMG,True,Internal Medicine,Family Medicine,False
+S0199,Kenneth Baker,kenneth.baker.199@example.edu,Non-US citizen IMG,True,General Surgery,Internal Medicine,True
+S0200,Elizabeth Kramer,elizabeth.kramer.200@example.edu,US citizen IMG,False,Psychiatry,Pathology,True
+S0201,Adrian Madden,adrian.madden.201@example.edu,US citizen IMG,False,Family Medicine,Pediatrics,True
+S0202,Nicholas Carlson,nicholas.carlson.202@example.edu,Non-US citizen IMG,True,Internal Medicine,Family Medicine,True
+S0203,Mark Richards,mark.richards.203@example.edu,Non-US citizen IMG,True,Neurology,Anesthesiology,True
+S0204,Kara Shaw,kara.shaw.204@example.edu,Non-US citizen IMG,True,Emergency Medicine,Family Medicine,True
+S0205,Kayla Wilson,kayla.wilson.205@example.edu,Non-US citizen IMG,True,Internal Medicine,Neurology,True
+S0206,Amber Aguilar,amber.aguilar.206@example.edu,Non-US citizen IMG,True,Psychiatry,Pediatrics,True
+S0207,Danielle Yoder,danielle.yoder.207@example.edu,Non-US citizen IMG,False,Pediatrics,Neurology,True
+S0208,Lisa James,lisa.james.208@example.edu,US citizen IMG,False,Emergency Medicine,Psychiatry,True
+S0209,Matthew Ballard,matthew.ballard.209@example.edu,Non-US citizen IMG,True,Psychiatry,Pediatrics,True
+S0210,Christine Jordan,christine.jordan.210@example.edu,Non-US citizen IMG,True,Family Medicine,Emergency Medicine,True
+S0211,Travis Scott,travis.scott.211@example.edu,US citizen IMG,False,Internal Medicine,Neurology,True
+S0212,Jessica Anderson,jessica.anderson.212@example.edu,US citizen IMG,False,Obstetrics and Gynecology,Anesthesiology,True
+S0213,Todd Myers,todd.myers.213@example.edu,US citizen IMG,False,Internal Medicine,General Surgery,True
+S0214,Tyler Smith,tyler.smith.214@example.edu,US citizen IMG,False,Internal Medicine,Neurology,True
+S0215,Karen Wheeler,karen.wheeler.215@example.edu,US citizen IMG,False,Family Medicine,General Surgery,True
+S0216,Daniel Adams,daniel.adams.216@example.edu,Non-US citizen IMG,False,General Surgery,Obstetrics and Gynecology,False
+S0217,Jason Jones,jason.jones.217@example.edu,US citizen IMG,False,General Surgery,Emergency Medicine,True
+S0218,Michael Haas,michael.haas.218@example.edu,Non-US citizen IMG,False,Internal Medicine,Anesthesiology,True
+S0219,Alan Lopez,alan.lopez.219@example.edu,US citizen IMG,False,Pediatrics,Internal Medicine,True
+S0220,Thomas Rice,thomas.rice.220@example.edu,US citizen IMG,False,Internal Medicine,Anesthesiology,True
+S0221,Melissa Henry,melissa.henry.221@example.edu,US citizen IMG,False,Psychiatry,Emergency Medicine,True
+S0222,Bradley Campbell,bradley.campbell.222@example.edu,Non-US citizen IMG,False,Family Medicine,Anesthesiology,True
+S0223,Jose Thompson,jose.thompson.223@example.edu,US citizen IMG,False,Pathology,Obstetrics and Gynecology,True
+S0224,Allison Perkins,allison.perkins.224@example.edu,Non-US citizen IMG,True,Internal Medicine,Pathology,True
+S0225,Derrick Ross,derrick.ross.225@example.edu,US citizen IMG,False,Internal Medicine,Emergency Medicine,False
+S0226,Sue Ramsey,sue.ramsey.226@example.edu,US citizen IMG,False,Internal Medicine,Family Medicine,True
+S0227,Robert Johnson,robert.johnson.227@example.edu,Non-US citizen IMG,True,Pediatrics,Psychiatry,True
+S0228,Victoria Duran,victoria.duran.228@example.edu,US citizen IMG,False,Internal Medicine,Psychiatry,True
+S0229,Christian Conrad,christian.conrad.229@example.edu,Non-US citizen IMG,True,Emergency Medicine,Neurology,True
+S0230,Kevin Brooks,kevin.brooks.230@example.edu,Non-US citizen IMG,False,Internal Medicine,Psychiatry,False
+S0231,Robert Golden,robert.golden.231@example.edu,US citizen IMG,False,Emergency Medicine,Pathology,True
+S0232,Faith Cruz,faith.cruz.232@example.edu,Non-US citizen IMG,True,Emergency Medicine,Neurology,True
+S0233,Tamara Williams,tamara.williams.233@example.edu,US citizen IMG,False,Psychiatry,Anesthesiology,True
+S0234,Dale Lopez,dale.lopez.234@example.edu,US citizen IMG,False,General Surgery,Anesthesiology,True
+S0235,Erica Davis,erica.davis.235@example.edu,Non-US citizen IMG,True,Psychiatry,Emergency Medicine,True
+S0236,Amanda Khan,amanda.khan.236@example.edu,Non-US citizen IMG,True,Family Medicine,Neurology,True
+S0237,Heather Harrington,heather.harrington.237@example.edu,Non-US citizen IMG,True,Pediatrics,Neurology,True
+S0238,Zachary Smith,zachary.smith.238@example.edu,Non-US citizen IMG,True,Pediatrics,Anesthesiology,True
+S0239,Matthew Castro,matthew.castro.239@example.edu,US citizen IMG,False,Internal Medicine,Pediatrics,True
+S0240,Deborah King,deborah.king.240@example.edu,Non-US citizen IMG,True,Pediatrics,Emergency Medicine,False
+S0241,David Carter,david.carter.241@example.edu,US citizen IMG,False,Pediatrics,Obstetrics and Gynecology,True
+S0242,Tiffany Howard,tiffany.howard.242@example.edu,Non-US citizen IMG,True,Family Medicine,Neurology,True
+S0243,Kelsey Vasquez,kelsey.vasquez.243@example.edu,US citizen IMG,False,Internal Medicine,Psychiatry,True
+S0244,Joyce Ramsey,joyce.ramsey.244@example.edu,US citizen IMG,False,Family Medicine,Anesthesiology,True
+S0245,Jay James,jay.james.245@example.edu,US citizen IMG,False,General Surgery,Pediatrics,True
+S0246,Jennifer Roach,jennifer.roach.246@example.edu,US citizen IMG,False,Internal Medicine,Anesthesiology,True
+S0247,Grace Brandt,grace.brandt.247@example.edu,Non-US citizen IMG,True,Obstetrics and Gynecology,Family Medicine,True
+S0248,Tiffany Evans,tiffany.evans.248@example.edu,Non-US citizen IMG,True,Internal Medicine,Psychiatry,True
+S0249,Anita Davis,anita.davis.249@example.edu,Non-US citizen IMG,True,Pathology,Obstetrics and Gynecology,True
+S0250,Craig Kemp,craig.kemp.250@example.edu,US citizen IMG,False,Anesthesiology,Internal Medicine,True
+S0251,Debra Williams,debra.williams.251@example.edu,US citizen IMG,False,Family Medicine,Anesthesiology,True
+S0252,Michael Peterson,michael.peterson.252@example.edu,US citizen IMG,False,Emergency Medicine,Pediatrics,True
+S0253,Dustin Robinson,dustin.robinson.253@example.edu,US citizen IMG,False,Family Medicine,Anesthesiology,True
+S0254,Sarah Phillips,sarah.phillips.254@example.edu,Non-US citizen IMG,True,Psychiatry,Emergency Medicine,True
+S0255,Samantha Patterson,samantha.patterson.255@example.edu,Non-US citizen IMG,True,Internal Medicine,Psychiatry,True
+S0256,Lisa Garcia,lisa.garcia.256@example.edu,US citizen IMG,False,Internal Medicine,Obstetrics and Gynecology,True
+S0257,Michael Hunt,michael.hunt.257@example.edu,US citizen IMG,False,Internal Medicine,Anesthesiology,True
+S0258,Susan Smith,susan.smith.258@example.edu,US citizen IMG,False,Obstetrics and Gynecology,Psychiatry,True
+S0259,Dennis Tucker,dennis.tucker.259@example.edu,Non-US citizen IMG,False,Pediatrics,Psychiatry,True
+S0260,Craig West,craig.west.260@example.edu,Non-US citizen IMG,True,Family Medicine,Psychiatry,True
+S0261,Christopher Mendoza,christopher.mendoza.261@example.edu,US citizen IMG,False,Family Medicine,Emergency Medicine,True
+S0262,Amy Matthews,amy.matthews.262@example.edu,US citizen IMG,False,Neurology,Psychiatry,True
+S0263,Jill Cervantes,jill.cervantes.263@example.edu,US citizen IMG,False,Internal Medicine,Emergency Medicine,True
+S0264,Jessica Hart,jessica.hart.264@example.edu,Non-US citizen IMG,True,Internal Medicine,Emergency Medicine,True
+S0265,Michele King,michele.king.265@example.edu,US citizen IMG,False,Internal Medicine,Pediatrics,True
+S0266,Denise Thomas,denise.thomas.266@example.edu,Non-US citizen IMG,True,Pediatrics,Psychiatry,True
+S0267,Harry Phillips,harry.phillips.267@example.edu,US citizen IMG,False,Family Medicine,Pediatrics,True
+S0268,Kelly Norman,kelly.norman.268@example.edu,US citizen IMG,False,Psychiatry,Emergency Medicine,True
+S0269,Kathryn Martinez,kathryn.martinez.269@example.edu,Non-US citizen IMG,True,Internal Medicine,General Surgery,True
+S0270,Jeffrey Frost,jeffrey.frost.270@example.edu,US citizen IMG,False,Internal Medicine,Family Medicine,True
+S0271,Walter Murphy,walter.murphy.271@example.edu,US citizen IMG,False,Internal Medicine,Family Medicine,True
+S0272,Samantha Miles,samantha.miles.272@example.edu,US citizen IMG,False,Family Medicine,Pediatrics,True
+S0273,Christina Petty,christina.petty.273@example.edu,US citizen IMG,False,Obstetrics and Gynecology,Anesthesiology,True
+S0274,Valerie Anderson,valerie.anderson.274@example.edu,US citizen IMG,False,Pediatrics,Anesthesiology,True
+S0275,Jackie Carey,jackie.carey.275@example.edu,Non-US citizen IMG,True,Internal Medicine,Pathology,True
+S0276,Nathan Brown,nathan.brown.276@example.edu,Non-US citizen IMG,True,Family Medicine,Obstetrics and Gynecology,True
+S0277,Eric Cervantes,eric.cervantes.277@example.edu,US citizen IMG,False,Emergency Medicine,Anesthesiology,True
+S0278,Cameron Perry,cameron.perry.278@example.edu,Non-US citizen IMG,True,Pathology,General Surgery,True
+S0279,Cynthia Smith,cynthia.smith.279@example.edu,Non-US citizen IMG,True,Internal Medicine,Family Medicine,False
+S0280,Daniel Pittman,daniel.pittman.280@example.edu,US citizen IMG,False,Family Medicine,Pediatrics,True
+S0281,Raymond Mccormick,raymond.mccormick.281@example.edu,US citizen IMG,False,Internal Medicine,General Surgery,True
+S0282,Christopher Warren,christopher.warren.282@example.edu,Non-US citizen IMG,True,Family Medicine,Pathology,True
+S0283,Jody Wood,jody.wood.283@example.edu,Non-US citizen IMG,True,Internal Medicine,Neurology,False
+S0284,Adam Rodriguez,adam.rodriguez.284@example.edu,US citizen IMG,False,Pediatrics,General Surgery,True
+S0285,James Martinez,james.martinez.285@example.edu,US citizen IMG,False,Family Medicine,General Surgery,True
+S0286,Rebecca Cooper,rebecca.cooper.286@example.edu,Non-US citizen IMG,True,Family Medicine,General Surgery,True
+S0287,Jeremy Rogers,jeremy.rogers.287@example.edu,Non-US citizen IMG,False,Neurology,Psychiatry,True
+S0288,Isaiah Hayes,isaiah.hayes.288@example.edu,US citizen IMG,False,Pediatrics,Family Medicine,True
+S0289,Richard Kelley,richard.kelley.289@example.edu,Non-US citizen IMG,True,Family Medicine,Internal Medicine,True
+S0290,Jocelyn Lee,jocelyn.lee.290@example.edu,US citizen IMG,False,Pathology,Neurology,True
+S0291,Adrian Cooper,adrian.cooper.291@example.edu,Non-US citizen IMG,True,Emergency Medicine,General Surgery,True
+S0292,Timothy Pugh,timothy.pugh.292@example.edu,US citizen IMG,False,Anesthesiology,Pediatrics,False
+S0293,Destiny Turner,destiny.turner.293@example.edu,US citizen IMG,False,Internal Medicine,Pathology,False
+S0294,Ashley Butler,ashley.butler.294@example.edu,US citizen IMG,False,Obstetrics and Gynecology,Family Medicine,True
+S0295,Craig Bell,craig.bell.295@example.edu,US citizen IMG,False,Emergency Medicine,Pathology,True
+S0296,Katie Mcdonald,katie.mcdonald.296@example.edu,Non-US citizen IMG,False,Family Medicine,Neurology,True
+S0297,James Roy,james.roy.297@example.edu,US citizen IMG,False,Internal Medicine,Pathology,True
+S0298,Heather Sanford,heather.sanford.298@example.edu,Non-US citizen IMG,True,Internal Medicine,General Surgery,True
+S0299,Thomas Gonzalez,thomas.gonzalez.299@example.edu,Non-US citizen IMG,True,Internal Medicine,General Surgery,True
+S0300,Ryan Richardson,ryan.richardson.300@example.edu,US citizen IMG,False,Anesthesiology,Family Medicine,True
+S0301,David Love,david.love.301@example.edu,US citizen IMG,False,Anesthesiology,General Surgery,True
+S0302,Ricky Fisher,ricky.fisher.302@example.edu,US citizen IMG,False,Anesthesiology,Obstetrics and Gynecology,True
+S0303,Vincent Luna,vincent.luna.303@example.edu,Non-US citizen IMG,True,Internal Medicine,General Surgery,True
+S0304,Richard Reed,richard.reed.304@example.edu,US citizen IMG,False,Internal Medicine,Emergency Medicine,True
+S0305,Patricia Waller,patricia.waller.305@example.edu,Non-US citizen IMG,True,Obstetrics and Gynecology,Psychiatry,True
+S0306,Antonio Morris,antonio.morris.306@example.edu,Non-US citizen IMG,True,Emergency Medicine,Neurology,True
+S0307,Travis Williamson,travis.williamson.307@example.edu,Non-US citizen IMG,True,Anesthesiology,General Surgery,True
+S0308,Elizabeth Lindsey,elizabeth.lindsey.308@example.edu,US citizen IMG,False,Internal Medicine,Pathology,True
+S0309,Erica Stevens,erica.stevens.309@example.edu,Non-US citizen IMG,True,Internal Medicine,Obstetrics and Gynecology,True
+S0310,Raymond Stewart,raymond.stewart.310@example.edu,US citizen IMG,False,Family Medicine,Internal Medicine,True
+S0311,Kelly Eaton,kelly.eaton.311@example.edu,Non-US citizen IMG,True,Pediatrics,Anesthesiology,True
+S0312,Virginia Kelly,virginia.kelly.312@example.edu,Non-US citizen IMG,True,Neurology,General Surgery,True
+S0313,Mary Williams,mary.williams.313@example.edu,US citizen IMG,False,Anesthesiology,Neurology,True
+S0314,Alvin Butler,alvin.butler.314@example.edu,Non-US citizen IMG,True,Emergency Medicine,General Surgery,True
+S0315,Malik Rodriguez,malik.rodriguez.315@example.edu,Non-US citizen IMG,True,Internal Medicine,Emergency Medicine,True
+S0316,Garrett Robinson,garrett.robinson.316@example.edu,US citizen IMG,False,Anesthesiology,Family Medicine,True
+S0317,Benjamin Mckinney,benjamin.mckinney.317@example.edu,US citizen IMG,False,Internal Medicine,Pediatrics,True
+S0318,Alex Hamilton,alex.hamilton.318@example.edu,US citizen IMG,False,Pediatrics,General Surgery,True
+S0319,Richard Fox,richard.fox.319@example.edu,US citizen IMG,False,General Surgery,Internal Medicine,True
+S0320,Donald Williams,donald.williams.320@example.edu,Non-US citizen IMG,True,Family Medicine,Neurology,True
+S0321,Rita Harris,rita.harris.321@example.edu,Non-US citizen IMG,True,Emergency Medicine,Pediatrics,True
+S0322,John Stanley,john.stanley.322@example.edu,Non-US citizen IMG,False,Pathology,General Surgery,True
+S0323,Jaime Lane,jaime.lane.323@example.edu,Non-US citizen IMG,True,Pediatrics,Neurology,False
+S0324,Joshua Hammond,joshua.hammond.324@example.edu,Non-US citizen IMG,True,Psychiatry,Anesthesiology,True
+S0325,Miguel Flores,miguel.flores.325@example.edu,Non-US citizen IMG,True,Emergency Medicine,Anesthesiology,True
+S0326,Kimberly White,kimberly.white.326@example.edu,Non-US citizen IMG,True,General Surgery,Neurology,True
+S0327,Karen Calderon,karen.calderon.327@example.edu,US citizen IMG,False,Emergency Medicine,Family Medicine,True
+S0328,Charles Moses,charles.moses.328@example.edu,Non-US citizen IMG,True,Pediatrics,General Surgery,True
+S0329,Tommy Thomas,tommy.thomas.329@example.edu,US citizen IMG,False,General Surgery,Emergency Medicine,True
+S0330,Erik Ferguson,erik.ferguson.330@example.edu,US citizen IMG,False,Pediatrics,Neurology,True
+S0331,Cynthia Garcia,cynthia.garcia.331@example.edu,US citizen IMG,False,Emergency Medicine,Family Medicine,True
+S0332,Robert Floyd,robert.floyd.332@example.edu,US citizen IMG,False,Family Medicine,Anesthesiology,True
+S0333,Kelly Gibson,kelly.gibson.333@example.edu,US citizen IMG,False,Internal Medicine,Family Medicine,True
+S0334,Shannon Parker,shannon.parker.334@example.edu,Non-US citizen IMG,True,Internal Medicine,Family Medicine,True
+S0335,Kristen Gibson,kristen.gibson.335@example.edu,US citizen IMG,False,Family Medicine,Neurology,False
+S0336,Dustin Patel,dustin.patel.336@example.edu,Non-US citizen IMG,True,Neurology,Pediatrics,True
+S0337,Kyle Harvey,kyle.harvey.337@example.edu,US citizen IMG,False,Internal Medicine,Pathology,True
+S0338,Molly Taylor,molly.taylor.338@example.edu,US citizen IMG,False,Internal Medicine,General Surgery,False
+S0339,Rose Martin,rose.martin.339@example.edu,US citizen IMG,False,Pediatrics,Internal Medicine,True
+S0340,Danny Lewis,danny.lewis.340@example.edu,Non-US citizen IMG,True,General Surgery,Family Medicine,True
+S0341,Kristin Campbell,kristin.campbell.341@example.edu,US citizen IMG,False,Pediatrics,General Surgery,True
+S0342,Thomas Bean,thomas.bean.342@example.edu,US citizen IMG,False,Internal Medicine,General Surgery,True
+S0343,Rachel Tapia,rachel.tapia.343@example.edu,Non-US citizen IMG,True,Psychiatry,Family Medicine,True
+S0344,Mary Petersen,mary.petersen.344@example.edu,US citizen IMG,False,Internal Medicine,General Surgery,True
+S0345,Deborah Charles,deborah.charles.345@example.edu,Non-US citizen IMG,False,Psychiatry,Internal Medicine,True
+S0346,Joseph Henry,joseph.henry.346@example.edu,Non-US citizen IMG,True,Family Medicine,Pediatrics,True
+S0347,Melanie Franklin,melanie.franklin.347@example.edu,US citizen IMG,False,Internal Medicine,Emergency Medicine,True
+S0348,Angelica Smith,angelica.smith.348@example.edu,Non-US citizen IMG,False,Internal Medicine,Family Medicine,True
+S0349,Denise Crawford,denise.crawford.349@example.edu,US citizen IMG,False,Internal Medicine,Psychiatry,True
+S0350,Timothy Stewart,timothy.stewart.350@example.edu,US citizen IMG,False,Neurology,Anesthesiology,True
+S0351,Donald Hubbard,donald.hubbard.351@example.edu,US citizen IMG,False,Internal Medicine,Pathology,True
+S0352,Justin Pitts,justin.pitts.352@example.edu,Non-US citizen IMG,True,Anesthesiology,Internal Medicine,True
+S0353,Dustin Tyler,dustin.tyler.353@example.edu,US citizen IMG,False,General Surgery,Family Medicine,True
+S0354,Rachel Cooper,rachel.cooper.354@example.edu,US citizen IMG,False,Pediatrics,Anesthesiology,True
+S0355,Daniel Jones,daniel.jones.355@example.edu,US citizen IMG,False,Anesthesiology,General Surgery,True
+S0356,Timothy Stokes,timothy.stokes.356@example.edu,US citizen IMG,False,Pediatrics,Obstetrics and Gynecology,True
+S0357,Sean Williams,sean.williams.357@example.edu,US citizen IMG,False,Pediatrics,Anesthesiology,True
+S0358,Steve Farmer,steve.farmer.358@example.edu,Non-US citizen IMG,True,Pediatrics,Family Medicine,True
+S0359,Crystal Garrett,crystal.garrett.359@example.edu,Non-US citizen IMG,True,Family Medicine,Pediatrics,False
+S0360,David Cruz,david.cruz.360@example.edu,Non-US citizen IMG,True,Pediatrics,General Surgery,False
+S0361,Ashley Bowen,ashley.bowen.361@example.edu,Non-US citizen IMG,True,Psychiatry,Emergency Medicine,True
+S0362,Andrew Thompson,andrew.thompson.362@example.edu,US citizen IMG,False,Internal Medicine,Pathology,False
+S0363,Michael Evans,michael.evans.363@example.edu,US citizen IMG,False,Psychiatry,Internal Medicine,True
+S0364,Jonathan Williams,jonathan.williams.364@example.edu,Non-US citizen IMG,True,Obstetrics and Gynecology,Pediatrics,True
+S0365,Scott Taylor,scott.taylor.365@example.edu,US citizen IMG,False,Internal Medicine,Obstetrics and Gynecology,True
+S0366,Thomas Hernandez,thomas.hernandez.366@example.edu,US citizen IMG,False,Internal Medicine,Obstetrics and Gynecology,True
+S0367,Victoria Bowers,victoria.bowers.367@example.edu,US citizen IMG,False,Internal Medicine,Pediatrics,False
+S0368,Jeff Palmer,jeff.palmer.368@example.edu,Non-US citizen IMG,True,Internal Medicine,General Surgery,True
+S0369,Jade Woodard,jade.woodard.369@example.edu,Non-US citizen IMG,True,Family Medicine,Emergency Medicine,True
+S0370,Robert Flores,robert.flores.370@example.edu,Non-US citizen IMG,True,Psychiatry,Emergency Medicine,True
+S0371,Sharon Ochoa,sharon.ochoa.371@example.edu,US citizen IMG,False,Pathology,Obstetrics and Gynecology,True
+S0372,Jennifer Griffin,jennifer.griffin.372@example.edu,Non-US citizen IMG,True,Neurology,Obstetrics and Gynecology,False
+S0373,Joseph Anderson,joseph.anderson.373@example.edu,Non-US citizen IMG,True,Psychiatry,Anesthesiology,True
+S0374,Beth Ortega,beth.ortega.374@example.edu,US citizen IMG,False,Internal Medicine,Emergency Medicine,True
+S0375,Javier Walker,javier.walker.375@example.edu,US citizen IMG,False,Internal Medicine,Psychiatry,True
+S0376,Donna Rodriguez,donna.rodriguez.376@example.edu,US citizen IMG,False,Internal Medicine,Obstetrics and Gynecology,True
+S0377,Betty Fuentes,betty.fuentes.377@example.edu,Non-US citizen IMG,False,Pathology,Neurology,True
+S0378,Walter Freeman,walter.freeman.378@example.edu,US citizen IMG,False,Family Medicine,General Surgery,True
+S0379,Sandra Simmons,sandra.simmons.379@example.edu,Non-US citizen IMG,True,Internal Medicine,Emergency Medicine,True
+S0380,Paula Scott,paula.scott.380@example.edu,US citizen IMG,False,Family Medicine,Obstetrics and Gynecology,True
+S0381,Jason Sanders,jason.sanders.381@example.edu,US citizen IMG,False,Internal Medicine,Pediatrics,True
+S0382,Jasmine Bass,jasmine.bass.382@example.edu,US citizen IMG,False,Family Medicine,Internal Medicine,True
+S0383,Jeremy Holt,jeremy.holt.383@example.edu,Non-US citizen IMG,True,Emergency Medicine,Obstetrics and Gynecology,True
+S0384,James Donovan,james.donovan.384@example.edu,Non-US citizen IMG,True,Internal Medicine,Pathology,True
+S0385,Courtney Bryant,courtney.bryant.385@example.edu,Non-US citizen IMG,True,Internal Medicine,Neurology,False
+S0386,Logan Johnson,logan.johnson.386@example.edu,US citizen IMG,False,Family Medicine,Pediatrics,True
+S0387,Jennifer Nielsen,jennifer.nielsen.387@example.edu,US citizen IMG,False,Internal Medicine,Family Medicine,True
+S0388,Charles Moreno,charles.moreno.388@example.edu,US citizen IMG,False,Internal Medicine,Emergency Medicine,True
+S0389,Audrey Stone,audrey.stone.389@example.edu,Non-US citizen IMG,True,Internal Medicine,Neurology,True
+S0390,Ronald West,ronald.west.390@example.edu,US citizen IMG,False,Psychiatry,Emergency Medicine,False
+S0391,Laurie Williams,laurie.williams.391@example.edu,US citizen IMG,False,Internal Medicine,General Surgery,True
+S0392,Joanna Carson,joanna.carson.392@example.edu,Non-US citizen IMG,True,Emergency Medicine,Internal Medicine,True
+S0393,Colleen Taylor,colleen.taylor.393@example.edu,Non-US citizen IMG,True,General Surgery,Pathology,True
+S0394,Barry Wilson,barry.wilson.394@example.edu,US citizen IMG,False,Family Medicine,General Surgery,True
+S0395,Mary Cochran,mary.cochran.395@example.edu,US citizen IMG,False,Psychiatry,Pediatrics,True
+S0396,Corey Parker,corey.parker.396@example.edu,Non-US citizen IMG,True,Family Medicine,Psychiatry,False
+S0397,Leslie Tucker,leslie.tucker.397@example.edu,US citizen IMG,False,Neurology,Emergency Medicine,True
+S0398,Joseph Kim,joseph.kim.398@example.edu,Non-US citizen IMG,True,Internal Medicine,Anesthesiology,True
+S0399,James Schneider,james.schneider.399@example.edu,US citizen IMG,False,Internal Medicine,Pediatrics,True
+S0400,Robert Gardner,robert.gardner.400@example.edu,US citizen IMG,False,Anesthesiology,Psychiatry,False
+S0401,Kelly Conway,kelly.conway.401@example.edu,US citizen IMG,False,Pediatrics,Anesthesiology,True
+S0402,Joshua Haynes,joshua.haynes.402@example.edu,Non-US citizen IMG,True,Internal Medicine,General Surgery,True
+S0403,Amanda Ruiz,amanda.ruiz.403@example.edu,US citizen IMG,False,Psychiatry,Neurology,True
+S0404,Elizabeth Miranda,elizabeth.miranda.404@example.edu,US citizen IMG,False,Internal Medicine,Family Medicine,True
+S0405,David Warren,david.warren.405@example.edu,Non-US citizen IMG,True,Family Medicine,Emergency Medicine,True
+S0406,Patricia Johnson,patricia.johnson.406@example.edu,Non-US citizen IMG,True,Family Medicine,Neurology,True
+S0407,Jeremy Hanson,jeremy.hanson.407@example.edu,Non-US citizen IMG,False,Pediatrics,Neurology,True
+S0408,Bonnie Walker,bonnie.walker.408@example.edu,Non-US citizen IMG,True,Obstetrics and Gynecology,Pathology,True
+S0409,Erica Murphy,erica.murphy.409@example.edu,US citizen IMG,False,Pediatrics,Emergency Medicine,False
+S0410,Erin Fox,erin.fox.410@example.edu,Non-US citizen IMG,True,Internal Medicine,Family Medicine,True
+S0411,Jessica Hicks,jessica.hicks.411@example.edu,Non-US citizen IMG,True,Neurology,Obstetrics and Gynecology,True
+S0412,Jennifer Huber,jennifer.huber.412@example.edu,Non-US citizen IMG,False,Internal Medicine,Family Medicine,True
+S0413,Michael Patterson,michael.patterson.413@example.edu,US citizen IMG,False,Internal Medicine,Emergency Medicine,True
+S0414,David Lyons,david.lyons.414@example.edu,Non-US citizen IMG,True,Internal Medicine,Obstetrics and Gynecology,True
+S0415,Christopher Huber,christopher.huber.415@example.edu,Non-US citizen IMG,True,Psychiatry,Pathology,True
+S0416,Monica Johnston,monica.johnston.416@example.edu,Non-US citizen IMG,True,Psychiatry,Pediatrics,True
+S0417,Edward Martinez,edward.martinez.417@example.edu,Non-US citizen IMG,True,Internal Medicine,Family Medicine,True
+S0418,Frank Mora,frank.mora.418@example.edu,US citizen IMG,False,Internal Medicine,Obstetrics and Gynecology,True
+S0419,Morgan Becker,morgan.becker.419@example.edu,US citizen IMG,False,Pediatrics,Internal Medicine,True
+S0420,Thomas Huffman,thomas.huffman.420@example.edu,US citizen IMG,False,Internal Medicine,Pediatrics,True
+S0421,William Calhoun,william.calhoun.421@example.edu,Non-US citizen IMG,False,Family Medicine,Neurology,True
+S0422,Thomas Jones,thomas.jones.422@example.edu,Non-US citizen IMG,True,Internal Medicine,Pathology,True
+S0423,Brittany Goodman,brittany.goodman.423@example.edu,Non-US citizen IMG,True,Obstetrics and Gynecology,Emergency Medicine,True
+S0424,Nathan Walker,nathan.walker.424@example.edu,US citizen IMG,False,Neurology,Pathology,True
+S0425,Keith Ramirez,keith.ramirez.425@example.edu,US citizen IMG,False,Family Medicine,Psychiatry,True
+S0426,Melissa Smith,melissa.smith.426@example.edu,US citizen IMG,False,Family Medicine,Emergency Medicine,False
+S0427,Lauren Sutton,lauren.sutton.427@example.edu,Non-US citizen IMG,True,Internal Medicine,Anesthesiology,True
+S0428,Kristin Raymond,kristin.raymond.428@example.edu,US citizen IMG,False,Obstetrics and Gynecology,Pathology,True
+S0429,Travis Sparks,travis.sparks.429@example.edu,US citizen IMG,False,Neurology,Pediatrics,False
+S0430,Michael Butler,michael.butler.430@example.edu,US citizen IMG,False,Pediatrics,Emergency Medicine,True
+S0431,Brittany Lewis,brittany.lewis.431@example.edu,Non-US citizen IMG,True,Pediatrics,Pathology,True
+S0432,Connor Ford,connor.ford.432@example.edu,Non-US citizen IMG,True,Anesthesiology,Pathology,True
+S0433,Jason Patel,jason.patel.433@example.edu,US citizen IMG,False,Pediatrics,Pathology,True
+S0434,April Lawson,april.lawson.434@example.edu,Non-US citizen IMG,True,Family Medicine,Pediatrics,True
+S0435,Brian Jacobs,brian.jacobs.435@example.edu,US citizen IMG,False,Internal Medicine,General Surgery,False
+S0436,Marc Kelley,marc.kelley.436@example.edu,Non-US citizen IMG,True,Internal Medicine,Family Medicine,True
+S0437,Ryan Soto,ryan.soto.437@example.edu,Non-US citizen IMG,True,Family Medicine,Obstetrics and Gynecology,False
+S0438,Julian Reyes,julian.reyes.438@example.edu,Non-US citizen IMG,True,Family Medicine,Obstetrics and Gynecology,True
+S0439,Kathryn Anderson,kathryn.anderson.439@example.edu,Non-US citizen IMG,True,Internal Medicine,Pediatrics,True
+S0440,Sarah Walker,sarah.walker.440@example.edu,US citizen IMG,False,Psychiatry,Anesthesiology,True
+S0441,Luke Gallegos,luke.gallegos.441@example.edu,Non-US citizen IMG,True,Psychiatry,Anesthesiology,True
+S0442,Theresa Allen,theresa.allen.442@example.edu,Non-US citizen IMG,True,Psychiatry,Pathology,True
+S0443,Tiffany Wright,tiffany.wright.443@example.edu,US citizen IMG,False,Pediatrics,Emergency Medicine,True
+S0444,Theresa Hardy,theresa.hardy.444@example.edu,US citizen IMG,False,Neurology,Pediatrics,True
+S0445,Crystal Singh,crystal.singh.445@example.edu,Non-US citizen IMG,True,Internal Medicine,Family Medicine,True
+S0446,Paul Sims,paul.sims.446@example.edu,Non-US citizen IMG,True,Internal Medicine,Pathology,True
+S0447,Michelle Keller,michelle.keller.447@example.edu,US citizen IMG,False,Family Medicine,Obstetrics and Gynecology,True
+S0448,Justin Hernandez,justin.hernandez.448@example.edu,Non-US citizen IMG,False,Anesthesiology,Pediatrics,True
+S0449,James Young,james.young.449@example.edu,US citizen IMG,False,Neurology,Emergency Medicine,True
+S0450,Timothy Adams,timothy.adams.450@example.edu,Non-US citizen IMG,True,Family Medicine,Obstetrics and Gynecology,True
+S0451,Sara Daniels,sara.daniels.451@example.edu,US citizen IMG,False,Internal Medicine,Pathology,False
+S0452,Todd Perry,todd.perry.452@example.edu,Non-US citizen IMG,True,Internal Medicine,Pediatrics,False
+S0453,Holly Chan,holly.chan.453@example.edu,US citizen IMG,False,Emergency Medicine,Obstetrics and Gynecology,True
+S0454,Michelle Patel,michelle.patel.454@example.edu,Non-US citizen IMG,True,Family Medicine,Pediatrics,True
+S0455,Paul Brandt,paul.brandt.455@example.edu,US citizen IMG,False,Internal Medicine,General Surgery,True
+S0456,Terrence Miller,terrence.miller.456@example.edu,Non-US citizen IMG,False,Family Medicine,Anesthesiology,True
+S0457,Theresa Zhang,theresa.zhang.457@example.edu,Non-US citizen IMG,True,Psychiatry,Pathology,True
+S0458,Amber Price,amber.price.458@example.edu,Non-US citizen IMG,True,General Surgery,Family Medicine,True
+S0459,Aaron Underwood,aaron.underwood.459@example.edu,US citizen IMG,False,Pathology,General Surgery,True
+S0460,Sarah Schroeder,sarah.schroeder.460@example.edu,US citizen IMG,False,Psychiatry,Pediatrics,True
+S0461,Sara Rodriguez,sara.rodriguez.461@example.edu,US citizen IMG,False,Internal Medicine,Emergency Medicine,True
+S0462,Caroline Dickson,caroline.dickson.462@example.edu,US citizen IMG,False,Anesthesiology,Pathology,True
+S0463,Jennifer Hamilton,jennifer.hamilton.463@example.edu,US citizen IMG,False,Internal Medicine,Pathology,True
+S0464,Cheryl Reed,cheryl.reed.464@example.edu,Non-US citizen IMG,False,Internal Medicine,Anesthesiology,False
+S0465,Barbara Martinez,barbara.martinez.465@example.edu,Non-US citizen IMG,True,Family Medicine,Obstetrics and Gynecology,True
+S0466,Brandon Sellers,brandon.sellers.466@example.edu,Non-US citizen IMG,True,Pathology,Family Medicine,True
+S0467,Wendy Santana,wendy.santana.467@example.edu,Non-US citizen IMG,True,Internal Medicine,General Surgery,True
+S0468,Brandon Garrison,brandon.garrison.468@example.edu,Non-US citizen IMG,True,Pediatrics,Internal Medicine,True
+S0469,Peter Smith,peter.smith.469@example.edu,Non-US citizen IMG,True,General Surgery,Neurology,True
+S0470,Katherine Fowler,katherine.fowler.470@example.edu,US citizen IMG,False,Neurology,Psychiatry,True
+S0471,Bryan Mason,bryan.mason.471@example.edu,US citizen IMG,False,Internal Medicine,Anesthesiology,True
+S0472,Chelsea Caldwell,chelsea.caldwell.472@example.edu,US citizen IMG,False,Family Medicine,General Surgery,True
+S0473,Tiffany Benton,tiffany.benton.473@example.edu,Non-US citizen IMG,False,Internal Medicine,Anesthesiology,False
+S0474,Gwendolyn Miller,gwendolyn.miller.474@example.edu,US citizen IMG,False,Internal Medicine,Family Medicine,True
+S0475,Tony Alvarado,tony.alvarado.475@example.edu,Non-US citizen IMG,False,Pediatrics,Psychiatry,True
+S0476,Jeffrey Davis,jeffrey.davis.476@example.edu,Non-US citizen IMG,True,Pathology,Pediatrics,True
+S0477,Nathan Daniels,nathan.daniels.477@example.edu,Non-US citizen IMG,True,Psychiatry,Internal Medicine,True
+S0478,Bonnie Dalton,bonnie.dalton.478@example.edu,Non-US citizen IMG,True,Neurology,Obstetrics and Gynecology,True
+S0479,Steve Frey,steve.frey.479@example.edu,Non-US citizen IMG,True,Pediatrics,Obstetrics and Gynecology,False
+S0480,Renee Smith,renee.smith.480@example.edu,Non-US citizen IMG,True,Internal Medicine,Pediatrics,True
+S0481,Jennifer Anderson,jennifer.anderson.481@example.edu,US citizen IMG,False,Obstetrics and Gynecology,Emergency Medicine,True
+S0482,Roger Farmer,roger.farmer.482@example.edu,US citizen IMG,False,Pathology,Emergency Medicine,True
+S0483,Chase Baxter,chase.baxter.483@example.edu,US citizen IMG,False,Neurology,Emergency Medicine,True
+S0484,Diana Barajas,diana.barajas.484@example.edu,US citizen IMG,False,Internal Medicine,Pediatrics,True
+S0485,Jessica Thomas,jessica.thomas.485@example.edu,Non-US citizen IMG,True,Pediatrics,Obstetrics and Gynecology,True
+S0486,Michael Morrison,michael.morrison.486@example.edu,US citizen IMG,False,Internal Medicine,Anesthesiology,True
+S0487,Shane Tapia,shane.tapia.487@example.edu,US citizen IMG,False,Emergency Medicine,Family Medicine,True
+S0488,Christina Ward,christina.ward.488@example.edu,Non-US citizen IMG,True,Internal Medicine,Neurology,True
+S0489,William Jenkins,william.jenkins.489@example.edu,US citizen IMG,False,Internal Medicine,Anesthesiology,True
+S0490,Thomas Harrison,thomas.harrison.490@example.edu,Non-US citizen IMG,True,Neurology,Pediatrics,True
+S0491,Justin Ho,justin.ho.491@example.edu,US citizen IMG,False,Emergency Medicine,Anesthesiology,True
+S0492,Wendy Cox,wendy.cox.492@example.edu,Non-US citizen IMG,False,Internal Medicine,Psychiatry,False
+S0493,Natalie Black,natalie.black.493@example.edu,US citizen IMG,False,Family Medicine,Pathology,True
+S0494,Molly Robinson,molly.robinson.494@example.edu,US citizen IMG,False,Pediatrics,Obstetrics and Gynecology,True
+S0495,Susan Nelson,susan.nelson.495@example.edu,US citizen IMG,False,Family Medicine,Obstetrics and Gynecology,True
+S0496,Sandy Brown,sandy.brown.496@example.edu,US citizen IMG,False,Family Medicine,Obstetrics and Gynecology,True
+S0497,Robert Thompson,robert.thompson.497@example.edu,Non-US citizen IMG,False,Pediatrics,Pathology,True
+S0498,Courtney Barron,courtney.barron.498@example.edu,Non-US citizen IMG,False,Psychiatry,General Surgery,True
+S0499,Linda Greene,linda.greene.499@example.edu,US citizen IMG,False,Obstetrics and Gynecology,Emergency Medicine,True
+S0500,Robert Adams,robert.adams.500@example.edu,US citizen IMG,False,Internal Medicine,Family Medicine,True
