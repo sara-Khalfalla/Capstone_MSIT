@@ -91,21 +91,37 @@ def build_roadmap() -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def build_mentors(n: int, fake: Faker, rng: random.Random, n_students: int) -> pd.DataFrame:
-    specialties = list(SPECIALTIES)
-    # Every specialty gets at least one mentor; the rest follow the weights.
-    assigned = specialties[: min(n, len(specialties))]
-    while len(assigned) < n:
-        assigned.append(rng.choices(specialties, weights=SPECIALTIES.values())[0])
-    base_cap = -(-n_students // n)  # ceiling division
-    rows = []
-    for i, specialty in enumerate(assigned, start=1):
-        rows.append({
-            "mentor_id": f"M{i:03d}",
-            "name": f"Dr. {fake.first_name()} {fake.last_name()}",
-            "specialty": specialty,
-            "caseload_cap": base_cap + rng.randint(2, 6),
-        })
+def build_mentors(n: int, fake: Faker, rng: random.Random, students: pd.DataFrame) -> pd.DataFrame:
+    """Size the mentor pool to first-choice demand.
+
+    Mentors are shared across specialties in proportion to how many students
+    chose each specialty first (largest-remainder rounding, at least one
+    mentor per specialty). Each mentor's caseload cap is then set so that
+    every specialty has at least as many seats as first-choice students,
+    plus a small buffer.
+    """
+    demand = students["first_choice_specialty"].value_counts().reindex(list(SPECIALTIES), fill_value=0)
+    exact = demand / demand.sum() * n
+    counts = exact.astype(int).clip(lower=1)
+    remainders = (exact - exact.astype(int)).sort_values(ascending=False)
+    for specialty in remainders.index:
+        if counts.sum() >= n:
+            break
+        counts[specialty] += 1
+    while counts.sum() > n:  # undo any overshoot caused by the minimum of one
+        counts[counts.idxmax()] -= 1
+
+    rows, i = [], 1
+    for specialty, k in counts.items():
+        base_cap = -(-int(demand[specialty]) // int(k))  # ceiling division
+        for _ in range(int(k)):
+            rows.append({
+                "mentor_id": f"M{i:03d}",
+                "name": f"Dr. {fake.first_name()} {fake.last_name()}",
+                "specialty": specialty,
+                "caseload_cap": base_cap + rng.randint(2, 4),
+            })
+            i += 1
     return pd.DataFrame(rows)
 
 
@@ -165,8 +181,8 @@ def generate(n_students: int = 500, n_mentors: int = 25, seed: int = 5910) -> di
     fake = Faker()
     Faker.seed(seed)
     roadmap = build_roadmap()
-    mentors = build_mentors(n_mentors, fake, rng, n_students)
     students = build_students(n_students, fake, rng)
+    mentors = build_mentors(n_mentors, fake, rng, students)
     progress = build_progress(students, roadmap, rng)
     return {
         "roadmap_steps": roadmap,
