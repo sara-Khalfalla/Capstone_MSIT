@@ -4,6 +4,8 @@ MSIT 5910 Capstone Project, University of the People.
 
 A web platform that guides medical students step by step through the residency Match and directs physician mentors' attention to the students who need it most. It combines a deadline-aware roadmap with a cohort guidance engine that scores readiness, groups students into support tiers, and assigns them to mentors by specialty fit and balanced caseload.
 
+Repository: https://github.com/sara-Khalfalla/Capstone_MSIT
+
 All data in this repository is synthetic. No real student, mentor, or institutional records are used.
 
 ## Repository layout
@@ -29,6 +31,13 @@ All data in this repository is synthetic. No real student, mentor, or institutio
 - `feature/<name>`: one focused change each, merged into `develop` through a pull request.
 
 Commit messages follow a `type(scope): summary` format, for example `feat(data): add synthetic cohort generator (M7)`. Requirement IDs (FR-xx, NFR-xx) are referenced where a change implements them.
+
+## Key documents
+
+- [Requirements specification](docs/requirements/SRS.md)
+- [Architecture and module design](docs/design/architecture.md)
+- [Unit 2 proposal](docs/proposal/Unit2_Project_Proposal_and_Planning.docx)
+- [Unit 3 technical report](docs/report/Unit3_Technical_Report.docx)
 
 ## Generating the synthetic cohort
 
