@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="1050" viewBox="0 0 1500 1050" font-family="Arial, Helvetica, sans-serif">
+<rect width="1500" height="1050" fill="#fff"/>
+<text x="750.0" y="40" font-size="24" font-weight="bold" text-anchor="middle" fill="#1a202c">Residency Path Organizer: Entity-Relationship Diagram</text>
+<text x="750.0" y="64" font-size="14" text-anchor="middle" fill="#4a5568">PK = primary key, FK = foreign key; every table has Row Level Security enabled</text>
+<polyline points="370.0,130 370.0,104 1370.0,104 1370.0,130" fill="none" stroke="#4a5568" stroke-width="2"/>
+<text x="378.0" y="122" font-size="14" font-weight="bold" fill="#2b6cb0">1</text>
+<text x="1378.0" y="122" font-size="14" font-weight="bold" fill="#2b6cb0">0..1</text>
+<polyline points="250.0,274 250.0,347.0 250.0,347.0 250.0,420" fill="none" stroke="#4a5568" stroke-width="2"/>
+<text x="258.0" y="292" font-size="14" font-weight="bold" fill="#2b6cb0">1</text>
+<text x="258.0" y="412" font-size="14" font-weight="bold" fill="#2b6cb0">0..1</text>
+<polyline points="250.0,612 250.0,686.0 250.0,686.0 250.0,760" fill="none" stroke="#4a5568" stroke-width="2"/>
+<text x="258.0" y="630" font-size="14" font-weight="bold" fill="#2b6cb0">1</text>
+<text x="258.0" y="752" font-size="14" font-weight="bold" fill="#2b6cb0">1</text>
+<polyline points="440,516.0 500.0,516.0 500.0,454.0 560,454.0" fill="none" stroke="#4a5568" stroke-width="2"/>
+<text x="446" y="510.0" font-size="14" font-weight="bold" fill="#2b6cb0">1</text>
+<text x="520" y="448.0" font-size="14" font-weight="bold" fill="#2b6cb0">N</text>
+<polyline points="750.0,274 750.0,322.0 750.0,322.0 750.0,370" fill="none" stroke="#4a5568" stroke-width="2"/>
+<text x="758.0" y="292" font-size="14" font-weight="bold" fill="#2b6cb0">1</text>
+<text x="758.0" y="362" font-size="14" font-weight="bold" fill="#2b6cb0">N</text>
+<polyline points="440,516.0 500.0,516.0 500.0,724.0 560,724.0" fill="none" stroke="#4a5568" stroke-width="2"/>
+<text x="446" y="510.0" font-size="14" font-weight="bold" fill="#2b6cb0">1</text>
+<text x="520" y="718.0" font-size="14" font-weight="bold" fill="#2b6cb0">N</text>
+<polyline points="1250.0,274 1250.0,322.0 1250.0,322.0 1250.0,370" fill="none" stroke="#4a5568" stroke-width="2"/>
+<text x="1258.0" y="292" font-size="14" font-weight="bold" fill="#2b6cb0">1</text>
+<text x="1258.0" y="362" font-size="14" font-weight="bold" fill="#2b6cb0">N</text>
+<polyline points="1250.0,514 1250.0,567.0 1250.0,567.0 1250.0,620" fill="none" stroke="#4a5568" stroke-width="2"/>
+<text x="1258.0" y="532" font-size="14" font-weight="bold" fill="#2b6cb0">1</text>
+<text x="1258.0" y="612" font-size="14" font-weight="bold" fill="#2b6cb0">N</text>
+<polyline points="1250.0,812 1250.0,836.0 1250.0,836.0 1250.0,860" fill="none" stroke="#4a5568" stroke-width="2"/>
+<text x="1258.0" y="830" font-size="14" font-weight="bold" fill="#2b6cb0">1</text>
+<text x="1228.0" y="852" font-size="14" font-weight="bold" fill="#2b6cb0">1</text>
+<polyline points="440,556.0 520,556.0 520,560 1020,560 1020,442.0 1060,442.0" fill="none" stroke="#4a5568" stroke-width="2"/>
+<text x="446" y="550.0" font-size="14" font-weight="bold" fill="#2b6cb0">1</text>
+<text x="1030" y="436.0" font-size="14" font-weight="bold" fill="#2b6cb0">N</text>
+<rect x="60" y="130" width="380" height="144" rx="8" fill="#F7FAFC" stroke="#2F855A" stroke-width="2"/>
+<rect x="60" y="130" width="380" height="34" rx="8" fill="#2F855A"/>
+<rect x="60" y="150" width="380" height="14" fill="#2F855A"/>
+<text x="72" y="153" font-size="16" font-weight="bold" fill="#fff">profiles</text>
+<text x="72" y="188" font-size="14" font-weight="bold" fill="#1a202c">id</text>
+<text x="428" y="188" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">PK</text>
+<text x="72" y="212" font-size="14" font-weight="normal" fill="#1a202c">role (student | mentor | admin)</text>
+<text x="72" y="236" font-size="14" font-weight="normal" fill="#1a202c">display_name</text>
+<text x="72" y="260" font-size="14" font-weight="normal" fill="#1a202c">mfa_enabled</text>
+<rect x="60" y="420" width="380" height="192" rx="8" fill="#F7FAFC" stroke="#2F855A" stroke-width="2"/>
+<rect x="60" y="420" width="380" height="34" rx="8" fill="#2F855A"/>
+<rect x="60" y="440" width="380" height="14" fill="#2F855A"/>
+<text x="72" y="443" font-size="16" font-weight="bold" fill="#fff">students</text>
+<text x="72" y="478" font-size="14" font-weight="bold" fill="#1a202c">student_id</text>
+<text x="428" y="478" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">PK</text>
+<text x="72" y="502" font-size="14" font-weight="normal" fill="#1a202c">profile_id</text>
+<text x="428" y="502" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">FK</text>
+<text x="72" y="526" font-size="14" font-weight="normal" fill="#1a202c">applicant_type</text>
+<text x="72" y="550" font-size="14" font-weight="normal" fill="#1a202c">needs_visa_sponsorship</text>
+<text x="72" y="574" font-size="14" font-weight="normal" fill="#1a202c">first_choice_specialty</text>
+<text x="72" y="598" font-size="14" font-weight="normal" fill="#1a202c">second_choice_specialty</text>
+<rect x="60" y="760" width="380" height="120" rx="8" fill="#F7FAFC" stroke="#2F855A" stroke-width="2"/>
+<rect x="60" y="760" width="380" height="34" rx="8" fill="#2F855A"/>
+<rect x="60" y="780" width="380" height="14" fill="#2F855A"/>
+<text x="72" y="783" font-size="16" font-weight="bold" fill="#fff">consents</text>
+<text x="72" y="818" font-size="14" font-weight="bold" fill="#1a202c">student_id</text>
+<text x="428" y="818" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">PK FK</text>
+<text x="72" y="842" font-size="14" font-weight="normal" fill="#1a202c">share_with_mentor</text>
+<text x="72" y="866" font-size="14" font-weight="normal" fill="#1a202c">updated_at</text>
+<rect x="560" y="130" width="380" height="144" rx="8" fill="#F7FAFC" stroke="#2F855A" stroke-width="2"/>
+<rect x="560" y="130" width="380" height="34" rx="8" fill="#2F855A"/>
+<rect x="560" y="150" width="380" height="14" fill="#2F855A"/>
+<text x="572" y="153" font-size="16" font-weight="bold" fill="#fff">roadmap_steps</text>
+<text x="572" y="188" font-size="14" font-weight="bold" fill="#1a202c">step_id</text>
+<text x="928" y="188" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">PK</text>
+<text x="572" y="212" font-size="14" font-weight="normal" fill="#1a202c">phase</text>
+<text x="572" y="236" font-size="14" font-weight="normal" fill="#1a202c">title</text>
+<text x="572" y="260" font-size="14" font-weight="normal" fill="#1a202c">due_date</text>
+<rect x="560" y="370" width="380" height="168" rx="8" fill="#F7FAFC" stroke="#2F855A" stroke-width="2"/>
+<rect x="560" y="370" width="380" height="34" rx="8" fill="#2F855A"/>
+<rect x="560" y="390" width="380" height="14" fill="#2F855A"/>
+<text x="572" y="393" font-size="16" font-weight="bold" fill="#fff">progress</text>
+<text x="572" y="428" font-size="14" font-weight="bold" fill="#1a202c">student_id</text>
+<text x="928" y="428" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">PK FK</text>
+<text x="572" y="452" font-size="14" font-weight="bold" fill="#1a202c">step_id</text>
+<text x="928" y="452" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">PK FK</text>
+<text x="572" y="476" font-size="14" font-weight="normal" fill="#1a202c">status</text>
+<text x="572" y="500" font-size="14" font-weight="normal" fill="#1a202c">completed_on</text>
+<text x="572" y="524" font-size="14" font-weight="normal" fill="#1a202c">note</text>
+<rect x="560" y="640" width="380" height="168" rx="8" fill="#F7FAFC" stroke="#2F855A" stroke-width="2"/>
+<rect x="560" y="640" width="380" height="34" rx="8" fill="#2F855A"/>
+<rect x="560" y="660" width="380" height="14" fill="#2F855A"/>
+<text x="572" y="663" font-size="16" font-weight="bold" fill="#fff">readiness_scores</text>
+<text x="572" y="698" font-size="14" font-weight="bold" fill="#1a202c">run_id</text>
+<text x="928" y="698" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">PK</text>
+<text x="572" y="722" font-size="14" font-weight="bold" fill="#1a202c">student_id</text>
+<text x="928" y="722" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">PK FK</text>
+<text x="572" y="746" font-size="14" font-weight="normal" fill="#1a202c">score</text>
+<text x="572" y="770" font-size="14" font-weight="normal" fill="#1a202c">tier</text>
+<text x="572" y="794" font-size="14" font-weight="normal" fill="#1a202c">factors</text>
+<rect x="1060" y="130" width="380" height="144" rx="8" fill="#F7FAFC" stroke="#2F855A" stroke-width="2"/>
+<rect x="1060" y="130" width="380" height="34" rx="8" fill="#2F855A"/>
+<rect x="1060" y="150" width="380" height="14" fill="#2F855A"/>
+<text x="1072" y="153" font-size="16" font-weight="bold" fill="#fff">mentors</text>
+<text x="1072" y="188" font-size="14" font-weight="bold" fill="#1a202c">mentor_id</text>
+<text x="1428" y="188" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">PK</text>
+<text x="1072" y="212" font-size="14" font-weight="normal" fill="#1a202c">profile_id</text>
+<text x="1428" y="212" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">FK</text>
+<text x="1072" y="236" font-size="14" font-weight="normal" fill="#1a202c">specialty</text>
+<text x="1072" y="260" font-size="14" font-weight="normal" fill="#1a202c">caseload_cap</text>
+<rect x="1060" y="370" width="380" height="144" rx="8" fill="#F7FAFC" stroke="#2F855A" stroke-width="2"/>
+<rect x="1060" y="370" width="380" height="34" rx="8" fill="#2F855A"/>
+<rect x="1060" y="390" width="380" height="14" fill="#2F855A"/>
+<text x="1072" y="393" font-size="16" font-weight="bold" fill="#fff">assignments</text>
+<text x="1072" y="428" font-size="14" font-weight="bold" fill="#1a202c">run_id</text>
+<text x="1428" y="428" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">PK</text>
+<text x="1072" y="452" font-size="14" font-weight="bold" fill="#1a202c">student_id</text>
+<text x="1428" y="452" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">PK FK</text>
+<text x="1072" y="476" font-size="14" font-weight="normal" fill="#1a202c">mentor_id</text>
+<text x="1428" y="476" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">FK</text>
+<text x="1072" y="500" font-size="14" font-weight="normal" fill="#1a202c">specialty_fit</text>
+<rect x="1060" y="620" width="380" height="192" rx="8" fill="#F7FAFC" stroke="#2F855A" stroke-width="2"/>
+<rect x="1060" y="620" width="380" height="34" rx="8" fill="#2F855A"/>
+<rect x="1060" y="640" width="380" height="14" fill="#2F855A"/>
+<text x="1072" y="643" font-size="16" font-weight="bold" fill="#fff">overrides</text>
+<text x="1072" y="678" font-size="14" font-weight="bold" fill="#1a202c">id</text>
+<text x="1428" y="678" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">PK</text>
+<text x="1072" y="702" font-size="14" font-weight="normal" fill="#1a202c">student_id</text>
+<text x="1428" y="702" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">FK</text>
+<text x="1072" y="726" font-size="14" font-weight="normal" fill="#1a202c">mentor_id</text>
+<text x="1428" y="726" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">FK</text>
+<text x="1072" y="750" font-size="14" font-weight="normal" fill="#1a202c">field</text>
+<text x="1072" y="774" font-size="14" font-weight="normal" fill="#1a202c">reason</text>
+<text x="1072" y="798" font-size="14" font-weight="normal" fill="#1a202c">created_at</text>
+<rect x="1060" y="860" width="380" height="168" rx="8" fill="#F7FAFC" stroke="#2F855A" stroke-width="2"/>
+<rect x="1060" y="860" width="380" height="34" rx="8" fill="#2F855A"/>
+<rect x="1060" y="880" width="380" height="14" fill="#2F855A"/>
+<text x="1072" y="883" font-size="16" font-weight="bold" fill="#fff">audit_log</text>
+<text x="1072" y="918" font-size="14" font-weight="bold" fill="#1a202c">id</text>
+<text x="1428" y="918" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">PK</text>
+<text x="1072" y="942" font-size="14" font-weight="normal" fill="#1a202c">actor_id</text>
+<text x="1428" y="942" font-size="12" font-weight="bold" text-anchor="end" fill="#C05621">FK</text>
+<text x="1072" y="966" font-size="14" font-weight="normal" fill="#1a202c">action</text>
+<text x="1072" y="990" font-size="14" font-weight="normal" fill="#1a202c">target</text>
+<text x="1072" y="1014" font-size="14" font-weight="normal" fill="#1a202c">created_at</text>
+</svg>
