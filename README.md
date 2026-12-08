@@ -17,12 +17,13 @@ All data in this repository is synthetic. No real student, mentor, or institutio
 | `docs/design/` | Architecture and module design notes |
 | `docs/report/` | Technical report |
 | `design/` | Diagram sources (SVG) and exported images |
-| `src/` | Front-end application (React) |
-| `supabase/` | Database migrations, access policies, and server functions |
+| `src/` | Front-end application (React, Vite, Tailwind) |
+| `supabase/migrations/` | Database schema and Row Level Security policies |
+| `supabase/seed/` | SQL to load the synthetic cohort and link the demo accounts |
 | `scripts/` | Tooling, including the synthetic cohort generator |
 | `data/synthetic/` | Generated synthetic datasets used for development and tests |
-| `tests/` | Automated tests |
-| `.github/workflows/` | Continuous integration |
+| `tests/` | Python tests; `tests/access/` holds the access-control tests |
+| `.github/workflows/` | Continuous integration (`ci.yml`) and deployment to GitHub Pages (`deploy.yml`) |
 
 ## Branching
 
@@ -39,11 +40,29 @@ Commit messages follow a `type(scope): summary` format, for example `feat(data):
 - [Unit 2 proposal](docs/proposal/Unit2_Project_Proposal_and_Planning.docx)
 - [Unit 3 technical report](docs/report/Unit3_Technical_Report.docx)
 
+## Running the prototype locally
+
+Requirements: Node.js 22 (LTS), Git, and a free Supabase project.
+
+1. In Supabase, open **SQL Editor** and run `supabase/migrations/20261208000001_schema.sql`.
+2. Run `supabase/seed/01_reference.sql`, `02_progress.sql` and `03_baseline.sql` in that order.
+3. Under **Authentication > Users**, add `student.demo@example.edu`, `mentor.demo@example.edu` and `admin.demo@example.edu` with **Auto Confirm User** ticked, then run `supabase/seed/04_demo_accounts.sql`.
+4. Copy `.env.example` to `.env.local` and paste the project URL and anon key from **Project Settings > API**. Never use the service_role key in the front end.
+5. Install and start:
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm test         # access-control tests
+```
+
 ## Generating the synthetic cohort
 
 ```bash
 pip install -r requirements.txt
 python scripts/generate_cohort.py --students 500 --mentors 25 --seed 5910
+python scripts/baseline_assign.py      # baseline mentor assignment (run 1)
+python scripts/build_seed_sql.py       # regenerate supabase/seed/*.sql
 pytest
 ```
 
@@ -54,8 +73,14 @@ pytest
 | 1 | Problem definition and literature review | Done |
 | 2 | Proposal, scope, and risk plan | Done |
 | 3 | Architecture, requirements, repository, synthetic data | Done (tag unit-3) |
-| 4 | Authentication, roles, and roadmap backend; first demo | Planned |
+| 4 | Prototype: sign-in, three roles, roadmap, mentor view, access tests, deployment | Done |
 | 5 | Cohort guidance engine | Planned |
 | 6 | Mentor dashboard and integration | Planned |
 | 7 | Testing, security review, documentation | Planned |
 | 8 | Final report and presentation | Planned |
+
+## Development notes
+
+This prototype was built in Unit 4 from the design in `docs/design/`. The concept draws on an earlier personal proof of concept; the code here is new and contains no material from it. AI assistance (Claude) was used for parts of the implementation and is credited in the commit messages.
+
+Deployment moved from the planned Cloudflare Pages to GitHub Pages because the repository is public and Pages deploys directly from the same workflow that runs the tests.
