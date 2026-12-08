@@ -20,7 +20,26 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Regenerate synthetic cohort
-        run: python scripts/generate_cohort.py --students 500 --mentors 25 --seed 5910
+      - name: Regenerate synthetic cohort, baseline and seed SQL
+        run: |
+          python scripts/generate_cohort.py --students 500 --mentors 25 --seed 5910
+          python scripts/baseline_assign.py
+          python scripts/build_seed_sql.py
+      - name: Check committed data matches the generators
+        run: git diff --exit-code -- data supabase/seed
       - name: Run tests
         run: pytest -q
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - name: Access-control tests (Row Level Security per role)
+        run: npm test
+      - name: Build
+        run: npm run build
