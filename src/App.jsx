@@ -17,7 +17,16 @@ export default function App() {
   useEffect(() => {
     if (!isConfigured) { setLoading(false); return; }
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setLoading(false); });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      setSession(s);
+      // Record each new sign-in once in the activity log (shown to administrators).
+      if (event === 'SIGNED_IN' && s) {
+        const key = `rpo-signin-${s.user.id}-${s.user.last_sign_in_at}`;
+        try {
+          if (!sessionStorage.getItem(key)) { sessionStorage.setItem(key, '1'); setTimeout(() => supabase.rpc('log_sign_in').then(() => {}), 0); }
+        } catch { /* storage unavailable: skip logging */ }
+      }
+    });
     return () => sub.subscription.unsubscribe();
   }, []);
 
@@ -32,7 +41,7 @@ export default function App() {
   }, [session]);
 
   if (!isConfigured) return <ConfigNotice />;
-  if (loading) return <Centered>Loading…</Centered>;
+  if (loading) return <Centered><span className="animate-pulse">Loading…</span></Centered>;
   if (!session) return <SignIn />;
   if (!profile) return <Centered>{error || 'Loading your profile…'}</Centered>;
 

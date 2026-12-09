@@ -25,6 +25,7 @@ jobs:
           python scripts/generate_cohort.py --students 500 --mentors 25 --seed 5910
           python scripts/baseline_assign.py
           python scripts/build_seed_sql.py
+          python scripts/build_engagement_seed.py
       - name: Check committed data matches the generators
         run: git diff --exit-code -- data supabase/seed
       - name: Run tests

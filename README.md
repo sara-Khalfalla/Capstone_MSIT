@@ -45,7 +45,7 @@ Commit messages follow a `type(scope): summary` format, for example `feat(data):
 Requirements: Node.js 22 (LTS), Git, and a free Supabase project.
 
 1. In Supabase, open **SQL Editor** and run `supabase/migrations/20261208000001_schema.sql`.
-2. Run `supabase/seed/01_reference.sql`, `02_progress.sql` and `03_baseline.sql` in that order.
+2. Run `supabase/migrations/20261209000001_engagement.sql`, then `supabase/seed/01_reference.sql`, `02_progress.sql`, `03_baseline.sql` and `05_engagement.sql` in that order.
 3. Under **Authentication > Users**, add `student.demo@example.edu`, `mentor.demo@example.edu` and `admin.demo@example.edu` with **Auto Confirm User** ticked, then run `supabase/seed/04_demo_accounts.sql`.
 4. Copy `.env.example` to `.env.local` and paste the project URL and anon key from **Project Settings > API**. Never use the service_role key in the front end.
 5. Install and start:
@@ -62,7 +62,8 @@ npm test         # access-control tests
 pip install -r requirements.txt
 python scripts/generate_cohort.py --students 500 --mentors 25 --seed 5910
 python scripts/baseline_assign.py      # baseline mentor assignment (run 1)
-python scripts/build_seed_sql.py       # regenerate supabase/seed/*.sql
+python scripts/build_seed_sql.py       # regenerate supabase/seed/01-03
+python scripts/build_engagement_seed.py  # synthetic contact history (05)
 pytest
 ```
 
@@ -73,7 +74,7 @@ pytest
 | 1 | Problem definition and literature review | Done |
 | 2 | Proposal, scope, and risk plan | Done |
 | 3 | Architecture, requirements, repository, synthetic data | Done (tag unit-3) |
-| 4 | Prototype: sign-in, three roles, roadmap, mentor view, access tests, deployment | Done |
+| 4 | Prototype: sign-in, three roles, roadmap, mentor view, messaging, Match outcome and SOAP guidance, admin engagement view, exports, access tests, deployment | Done |
 | 5 | Cohort guidance engine | Planned |
 | 6 | Mentor dashboard and integration | Planned |
 | 7 | Testing, security review, documentation | Planned |
@@ -82,5 +83,7 @@ pytest
 ## Development notes
 
 This prototype was built in Unit 4 from the design in `docs/design/`. The concept draws on an earlier personal proof of concept; the code here is new and contains no material from it. AI assistance (Claude) was used for parts of the implementation and is credited in the commit messages.
+
+Photos in `public/images/` are from Pexels (free to use under the Pexels license), compressed to WebP.
 
 Deployment moved from the planned Cloudflare Pages to GitHub Pages because the repository is public and Pages deploys directly from the same workflow that runs the tests.
