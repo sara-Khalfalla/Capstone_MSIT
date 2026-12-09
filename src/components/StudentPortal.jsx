@@ -1,13 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
 import { fmtDate, todayISO, daysBetween } from '../lib/format.js';
 import { Card, Hero, Stat, StatusPill, ProgressBar, Tabs, Skeleton, Toast, img } from './Layout.jsx';
 import MessageThread from './MessageThread.jsx';
 import MatchOutcome from './MatchOutcome.jsx';
+import SupportCard from './SupportCard.jsx';
+import { avatarUrl, uploadAvatar, removeAvatar } from '../lib/avatar.js';
 
 // M2 Student portal: roadmap with autosaved progress (FR-02, FR-03), consent (FR-04),
 // Match outcome with SOAP guidance, and messages with the assigned mentor.
-export default function StudentPortal() {
+export default function StudentPortal({ profile, onProfileChange }) {
   const [me, setMe] = useState(null);
   const [steps, setSteps] = useState([]);
   const [progress, setProgress] = useState({});
@@ -15,6 +17,9 @@ export default function StudentPortal() {
   const [mentor, setMentor] = useState(null);
   const [unread, setUnread] = useState(0);
   const [tab, setTab] = useState('overview');
+  const [page, setPage] = useState('main'); // 'main' or 'match' (Match Week page, opened from the roadmap)
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const fileRef = useRef(null);
   const [openPhase, setOpenPhase] = useState(null);
   const [draft, setDraft] = useState(null);
   const [toast, setToast] = useState('');
@@ -102,7 +107,29 @@ export default function StudentPortal() {
 
   function contactMentor(body, urgent = false) {
     setDraft({ body, urgent, t: Date.now() });
+    setPage('main');
     setTab('messages');
+  }
+
+  async function changePhoto(e) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoBusy(true);
+    try {
+      const path = await uploadAvatar(profile.id, file, profile.avatar_path);
+      onProfileChange?.({ avatar_path: path });
+      flash('Profile photo updated');
+    } catch (err) { flash(err.message || 'Could not upload the photo'); }
+    setPhotoBusy(false);
+  }
+
+  async function clearPhoto() {
+    setPhotoBusy(true);
+    await removeAvatar(profile.id, profile.avatar_path);
+    onProfileChange?.({ avatar_path: null });
+    setPhotoBusy(false);
+    flash('Profile photo removed');
   }
 
   if (error) return <Card><p className="text-slate-600">{error}</p></Card>;
@@ -113,7 +140,20 @@ export default function StudentPortal() {
 
   return (
     <div>
-      <Hero image="student-hero" position="center 12%" eyebrow="Your Match journey" title={`Welcome back, ${first}`}
+      <Hero image="student-default" src={avatarUrl(profile?.avatar_path)} position={profile?.avatar_path ? 'center 25%' : 'center 20%'}
+        eyebrow="Your Match journey" title={`Welcome back, ${first}`}
+        photoAction={
+          <div className="flex gap-1.5">
+            <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" onChange={changePhoto} className="hidden" />
+            <button onClick={() => fileRef.current?.click()} disabled={photoBusy}
+              className="rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-slate-800 shadow backdrop-blur transition hover:bg-white active:scale-95 disabled:opacity-60">
+              {photoBusy ? 'Saving…' : profile?.avatar_path ? 'Change photo' : 'Add your photo'}
+            </button>
+            {profile?.avatar_path && !photoBusy && (
+              <button onClick={clearPhoto} className="rounded-full bg-white/70 px-2.5 py-1 text-xs text-slate-700 shadow backdrop-blur transition hover:bg-white" aria-label="Remove photo">Remove</button>
+            )}
+          </div>
+        }
         subtitle={`${me.applicant_type} · first choice ${me.first_choice_specialty}, second choice ${me.second_choice_specialty}`}>
         <div className="w-full md:w-72">
           <div className="mb-1 flex justify-between text-sm"><span>Roadmap progress</span><span className="font-semibold">{Math.round(pct)}%</span></div>
@@ -122,49 +162,23 @@ export default function StudentPortal() {
         </div>
       </Hero>
 
+      {page === 'match' ? (
+        <div className="animate-in">
+          <button onClick={() => { setPage('main'); setTab('roadmap'); }} className="mb-4 inline-flex items-center gap-1 text-sm font-medium text-teal-700 transition hover:-translate-x-0.5">← Back to roadmap</button>
+          <MatchOutcome student={me} mentorName={mentor?.name}
+            onContactMentor={(body) => contactMentor(body, true)} onSaved={() => loadProgress(me.student_id)} />
+        </div>
+      ) : (<>
       <Tabs active={tab} onChange={setTab} tabs={[
         { id: 'overview', label: 'Overview' },
         { id: 'roadmap', label: 'Roadmap' },
         { id: 'messages', label: 'Messages', badge: unread },
-        { id: 'match', label: 'Match Week' },
       ]} />
 
       <div key={tab} className="animate-in">
         {tab === 'overview' && (
           <div className="space-y-6">
-            <div className="stagger grid gap-4 sm:grid-cols-4">
-              <Stat label="Steps completed" value={`${counts.completed} / ${steps.length}`} hint={`${Math.round(pct)}% of the roadmap`} tone="teal" />
-              <Stat label="Missed deadlines" value={counts.missed} hint="Talk these through with your mentor" tone={counts.missed ? 'rose' : 'slate'} />
-              <Stat label="Overdue now" value={overdue.length} hint="Pending steps past their date" tone={overdue.length ? 'amber' : 'slate'} />
-              <Stat label="Visa sponsorship" value={me.needs_visa_sponsorship ? 'Needed' : 'Not needed'} hint="Guides program choices" />
-            </div>
-
             <div className="grid gap-6 lg:grid-cols-3">
-              <Card flush className="lg:col-span-1">
-                <div className="relative h-32">
-                  <img src={img('mentor-card')} alt="" className="h-full w-full object-cover" style={{ objectPosition: 'center 30%' }} />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent" />
-                  <div className="absolute bottom-3 left-4 text-white">
-                    <p className="text-xs uppercase tracking-wide text-teal-200">Your residency mentor</p>
-                    <p className="font-semibold">{mentor?.name ?? 'Not assigned yet'}</p>
-                  </div>
-                </div>
-                <div className="space-y-3 p-5">
-                  {mentor && <p className="text-sm text-slate-500">{mentor.specialty}</p>}
-                  <label className="flex cursor-pointer items-start gap-3 rounded-lg bg-slate-50 p-3 transition hover:bg-slate-100">
-                    <input type="checkbox" checked={consent} onChange={toggleConsent} className="mt-1 h-4 w-4 accent-teal-700" />
-                    <span className="text-sm text-slate-700"><span className="font-medium">Share my progress with my mentor.</span><br />
-                      When off, your mentor can still message you but cannot see your roadmap.</span>
-                  </label>
-                  {mentor && (
-                    <div className="grid grid-cols-2 gap-2">
-                      <button onClick={() => contactMentor('')} className="rounded-lg border border-teal-700 px-3 py-2 text-sm font-medium text-teal-800 transition hover:bg-teal-50 active:scale-95">Message</button>
-                      <button onClick={() => contactMentor('I need personalized guidance soon about: ', true)} className="rounded-lg bg-rose-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-rose-700 active:scale-95">Urgent help</button>
-                    </div>
-                  )}
-                </div>
-              </Card>
-
               <Card title="Coming up" className="lg:col-span-2" action={<button onClick={() => setTab('roadmap')} className="text-sm text-teal-700 hover:underline">Open roadmap →</button>}>
                 <ul className="stagger space-y-2">
                   {upcoming.map(s => {
@@ -191,9 +205,39 @@ export default function StudentPortal() {
                   </div>
                 )}
               </Card>
+              <Card flush className="lg:col-span-1">
+                <div className="relative h-32">
+                  <img src={img('mentor-card')} alt="" className="h-full w-full object-cover" style={{ objectPosition: 'center 30%' }} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/80 to-transparent" />
+                  <div className="absolute bottom-3 left-4 text-white">
+                    <p className="text-xs uppercase tracking-wide text-teal-200">Your residency mentor</p>
+                    <p className="font-semibold">{mentor?.name ?? 'Not assigned yet'}</p>
+                  </div>
+                </div>
+                <div className="space-y-3 p-5">
+                  {mentor && <p className="text-sm text-slate-500">{mentor.specialty}</p>}
+                  <label className="flex cursor-pointer items-start gap-3 rounded-lg bg-slate-50 p-3 transition hover:bg-slate-100">
+                    <input type="checkbox" checked={consent} onChange={toggleConsent} className="mt-1 h-4 w-4 accent-teal-700" />
+                    <span className="text-sm text-slate-700"><span className="font-medium">Share my progress with my mentor.</span><br />
+                      When off, your mentor can still message you but cannot see your roadmap.</span>
+                  </label>
+                  {mentor && (
+                    <div className="grid grid-cols-2 gap-2">
+                      <button onClick={() => contactMentor('')} className="rounded-lg border border-teal-700 px-3 py-2 text-sm font-medium text-teal-800 transition hover:bg-teal-50 active:scale-95">Message</button>
+                      <button onClick={() => contactMentor('I need personalized guidance soon about: ', true)} className="rounded-lg bg-rose-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-rose-700 active:scale-95">Urgent help</button>
+                    </div>
+                  )}
+                </div>
+              </Card>
             </div>
-
-            <Card title="Phases at a glance">
+            <div className="stagger grid gap-4 sm:grid-cols-4">
+              <Stat label="Steps completed" value={`${counts.completed} / ${steps.length}`} hint={`${Math.round(pct)}% of the roadmap`} tone="teal" />
+              <Stat label="Missed deadlines" value={counts.missed} hint="Talk these through with your mentor" tone={counts.missed ? 'rose' : 'slate'} />
+              <Stat label="Overdue now" value={overdue.length} hint="Pending steps past their date" tone={overdue.length ? 'amber' : 'slate'} />
+              <Stat label="Visa sponsorship" value={me.needs_visa_sponsorship ? 'Needed' : 'Not needed'} hint="Guides program choices" />
+            </div>
+            <div className="grid items-start gap-6 lg:grid-cols-3">
+            <Card title="Phases at a glance" className="lg:col-span-2">
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-9">
                 {phases.map(ph => {
                   const done = ph.steps.filter(s => progress[s.step_id]?.status === 'completed').length;
@@ -208,6 +252,8 @@ export default function StudentPortal() {
               </div>
               <p className="mt-3 text-xs text-slate-500">Green means finished, red means a deadline was missed. Select a phase to open it.</p>
             </Card>
+              <SupportCard />
+            </div>
           </div>
         )}
 
@@ -242,8 +288,8 @@ export default function StudentPortal() {
                       </ul>
                       {ph.phase === 8 && (
                         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-teal-50 px-5 py-3 text-sm">
-                          <span className="text-teal-900">Match Week arrives in this phase. Report your result so support can start right away.</span>
-                          <button onClick={() => setTab('match')} className="rounded-lg bg-teal-700 px-3 py-1.5 font-medium text-white transition hover:bg-teal-800 active:scale-95">Report Match outcome</button>
+                          <span className="text-teal-900">Match Week arrives in this phase: report your result and, if needed, get SOAP guidance.</span>
+                          <button onClick={() => { setPage('match'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="rounded-lg bg-teal-700 px-3 py-1.5 font-medium text-white transition hover:bg-teal-800 active:scale-95">Open Match Week page →</button>
                         </div>
                       )}
                     </div>
@@ -272,11 +318,8 @@ export default function StudentPortal() {
           </div>
         )}
 
-        {tab === 'match' && (
-          <MatchOutcome student={me} mentorName={mentor?.name}
-            onContactMentor={(body) => contactMentor(body, true)} onSaved={() => loadProgress(me.student_id)} />
-        )}
       </div>
+      </>)}
       <Toast message={toast} />
     </div>
   );
