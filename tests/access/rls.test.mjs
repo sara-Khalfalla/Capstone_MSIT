@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
-const migration = readFileSync(new URL('../../supabase/migrations/20261208000001_schema.sql', import.meta.url), 'utf8');
+const read = (f) => readFileSync(new URL(`../../supabase/migrations/${f}`, import.meta.url), 'utf8');
+const migrations = ['20261208000001_schema.sql', '20261209000001_engagement.sql'].map(read);
 
 const U = {
   student: '00000000-0000-0000-0000-000000000001',
@@ -23,7 +24,7 @@ let db;
 // "authenticated" role, and its default table privileges.
 const AUTH_STUB = `
   create schema auth;
-  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}');
+  create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb default '{}', last_sign_in_at timestamptz);
   create function auth.uid() returns uuid language sql stable as
     $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
   create role authenticated nologin;
@@ -62,7 +63,7 @@ const SEED = `
 before(async () => {
   db = new PGlite();
   await db.exec(AUTH_STUB);
-  await db.exec(migration);
+  for (const m of migrations) await db.exec(m);
   await db.exec(SEED);
 });
 
@@ -125,9 +126,11 @@ test('an admin sees the whole cohort and the audit log', async () => {
   assert.ok(audit.length >= 2, 'consent changes should be audited');
 });
 
-test('students and mentors cannot read the audit log', async () => {
-  assert.deepEqual(await as(U.student, 'select * from public.audit_log'), []);
-  assert.deepEqual(await as(U.mentor, 'select * from public.audit_log'), []);
+test('students and mentors read only their own audit entries', async () => {
+  const mine = await as(U.student, 'select actor_id from public.audit_log');
+  assert.ok(mine.length > 0 && mine.every(r => r.actor_id === U.student));
+  const other = await as(U.other, 'select actor_id from public.audit_log');
+  assert.ok(other.every(r => r.actor_id === U.other));
 });
 
 test('a student cannot promote themselves to admin', async () => {
@@ -135,4 +138,58 @@ test('a student cannot promote themselves to admin', async () => {
   try { await as(U.student, `update public.profiles set role = 'admin' where id = '${U.student}'`); } catch { /* refused */ }
   const rows = (await db.query(`select role from public.profiles where id = '${U.student}'`)).rows;
   assert.equal(rows[0].role, 'student');
+});
+
+// ---------------------------------------------------------------------------
+// Engagement features: match outcome, messages, admin summaries
+// ---------------------------------------------------------------------------
+
+test('a student reports their match outcome; their mentor and admins can read it', async () => {
+  await as(U.student, `insert into public.match_outcomes (student_id, status, soap_participating) values ('S0001', 'unmatched', true)`);
+  assert.equal((await as(U.mentor, 'select status from public.match_outcomes'))[0].status, 'unmatched');
+  assert.equal((await as(U.admin, 'select count(*)::int as n from public.match_outcomes'))[0].n, 1);
+  assert.deepEqual(await as(U.mentor2, 'select * from public.match_outcomes'), []);
+});
+
+test('a student cannot report an outcome for someone else', async () => {
+  await assert.rejects(as(U.student, `insert into public.match_outcomes (student_id, status) values ('S0002', 'matched')`));
+});
+
+test('a student can message only their assigned mentor', async () => {
+  await as(U.student, `insert into public.messages (student_id, mentor_id, sender_role, kind, body) values ('S0001', 'M001', 'student', 'urgent', 'Need help')`);
+  await assert.rejects(as(U.student, `insert into public.messages (student_id, mentor_id, sender_role, body) values ('S0001', 'M002', 'student', 'hi')`));
+  await assert.rejects(as(U.student, `insert into public.messages (student_id, mentor_id, sender_role, kind, body, meeting_at, meeting_status) values ('S0001', 'M001', 'student', 'meeting_request', 'x', now(), 'requested')`));
+});
+
+test('a mentor can message and request meetings with assigned students, even those not sharing progress', async () => {
+  await as(U.mentor, `insert into public.messages (student_id, mentor_id, sender_role, kind, body, meeting_at, meeting_status)
+                      values ('S0002', 'M001', 'mentor', 'meeting_request', 'Can we meet?', now() + interval '2 days', 'requested')`);
+  await assert.rejects(as(U.mentor, `insert into public.messages (student_id, mentor_id, sender_role, body) values ('S0003', 'M001', 'mentor', 'hi')`));
+  const contacts = ids(await as(U.mentor, 'select student_id from public.my_caseload_contacts()'));
+  assert.deepEqual(contacts, ['S0001', 'S0002']);
+});
+
+test('messages are private to the two people in the thread', async () => {
+  assert.deepEqual([...new Set(ids(await as(U.student, 'select student_id from public.messages')))], ['S0001']);
+  assert.deepEqual(await as(U.mentor2, 'select * from public.messages'), []);
+  assert.deepEqual(await as(U.admin, 'select * from public.messages'), [], 'admins see counts, not message text');
+});
+
+test('admins get engagement and activity summaries; others are refused', async () => {
+  const rows = await as(U.admin, 'select student_id, messages_total, meetings_upcoming, match_status from public.admin_engagement() order by student_id');
+  assert.equal(rows.length, 3);
+  assert.equal(rows.find(r => r.student_id === 'S0001').messages_total, 1);
+  assert.equal(rows.find(r => r.student_id === 'S0002').meetings_upcoming, 1);
+  assert.equal(rows.find(r => r.student_id === 'S0001').match_status, 'unmatched');
+  assert.ok((await as(U.admin, 'select * from public.admin_user_activity()')).length === 5);
+  await assert.rejects(as(U.mentor, 'select * from public.admin_engagement()'));
+  await assert.rejects(as(U.student, 'select * from public.admin_user_activity()'));
+});
+
+test('updates and sign-ins appear in the activity log with readable actions', async () => {
+  await as(U.student, 'select public.log_sign_in()');
+  const actions = (await as(U.admin, `select action from public.audit_log where actor_id = '${U.student}'`)).map(r => r.action);
+  for (const a of ['auth.sign_in', 'progress.completed', 'consent.withdrawn', 'match.unmatched', 'message.urgent']) {
+    assert.ok(actions.includes(a), `missing ${a}`);
+  }
 });

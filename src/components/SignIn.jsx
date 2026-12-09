@@ -24,20 +24,23 @@ export default function SignIn() {
 
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
-      <section className="hidden lg:flex flex-col justify-between bg-teal-800 p-12 text-teal-50">
-        <Logo light />
-        <div>
+      <section className="relative hidden overflow-hidden bg-teal-900 p-12 text-teal-50 lg:flex lg:flex-col lg:justify-between">
+        <img src={`${import.meta.env.BASE_URL}images/signin.webp`} alt="" aria-hidden="true"
+          className="absolute inset-0 h-full w-full object-cover opacity-60 animate-fade" style={{ objectPosition: '70% center' }} />
+        <div className="absolute inset-0 bg-gradient-to-t from-teal-950 via-teal-900/70 to-teal-900/30" />
+        <div className="relative"><Logo light /></div>
+        <div className="relative animate-in">
           <h1 className="text-4xl font-semibold leading-tight">Every step of the Match,<br />in one place.</h1>
           <p className="mt-4 max-w-md text-teal-100">
             A nine-phase roadmap for applicants, a priority view for residency mentors, and a cohort
             overview for program staff.
           </p>
         </div>
-        <p className="text-xs text-teal-200">Prototype · synthetic data only · MSIT 5910 Capstone</p>
+        <p className="relative text-xs text-teal-200">Prototype · synthetic data only · MSIT 5910 Capstone</p>
       </section>
 
       <section className="flex items-center justify-center p-6">
-        <form onSubmit={submit} className="w-full max-w-sm space-y-5">
+        <form onSubmit={submit} className="animate-in w-full max-w-sm space-y-5">
           <div className="lg:hidden"><Logo /></div>
           <div>
             <h2 className="text-2xl font-semibold text-slate-900">Sign in</h2>
@@ -54,7 +57,7 @@ export default function SignIn() {
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 outline-none" />
           </label>
           {error && <p role="alert" className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{error}</p>}
-          <button disabled={busy} className="w-full rounded-lg bg-teal-700 py-2.5 font-medium text-white hover:bg-teal-800 disabled:opacity-60">
+          <button disabled={busy} className="w-full rounded-lg bg-teal-700 py-2.5 font-medium text-white transition hover:bg-teal-800 active:scale-[.98] disabled:opacity-60">
             {busy ? 'Signing in…' : 'Sign in'}
           </button>
 
