@@ -4,6 +4,7 @@ import { fmtDate, timeAgo, todayISO, daysBetween } from '../lib/format.js';
 import { exportCaseloadCsv, exportStudentPdf } from '../lib/exports.js';
 import { Card, Skeleton, Pill, ProgressBar } from './Layout.jsx';
 import MessageThread from './MessageThread.jsx';
+import NotesPanel from './NotesPanel.jsx';
 import { MatchBadge } from './MatchOutcome.jsx';
 
 // Status from completion of the steps that were due by today.
@@ -56,6 +57,7 @@ export default function MentorDashboard({ profile }) {
   const [draft, setDraft] = useState(null);
   const [busy, setBusy] = useState(false);
   const [openPhase, setOpenPhase] = useState(null);
+  const [notes, setNotes] = useState([]);
   const chatRef = useRef(null);
 
   const loadMessages = useCallback(async () => {
@@ -153,7 +155,7 @@ export default function MentorDashboard({ profile }) {
   async function pdf(r) {
     setBusy(true);
     try {
-      await exportStudentPdf(mine, r, steps, progress.filter(p => p.student_id === r.student_id), r.match, msgs.filter(m => m.student_id === r.student_id));
+      await exportStudentPdf(mine, r, steps, progress.filter(p => p.student_id === r.student_id), r.match, msgs.filter(m => m.student_id === r.student_id), notes);
     } finally { setBusy(false); }
   }
 
@@ -241,7 +243,6 @@ export default function MentorDashboard({ profile }) {
                                     <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border text-[10px] ${st === 'completed' ? 'border-teal-600 text-teal-700' : st === 'missed' ? 'border-rose-500 text-rose-600' : 'border-slate-300'}`}>{st === 'completed' ? '✓' : st === 'missed' ? '!' : ''}</span>
                                     <span className={st === 'completed' ? 'text-slate-400 line-through' : st === 'missed' ? 'text-rose-700' : 'text-slate-700'}>
                                       {s.title} <span className="text-xs text-slate-400 no-underline">· {fmtDate(s.due_date)}</span>
-                                      {byStep[s.step_id]?.note && <span className="block text-xs italic text-slate-500">“{byStep[s.step_id].note}”</span>}
                                     </span>
                                   </li>
                                 );
@@ -257,11 +258,17 @@ export default function MentorDashboard({ profile }) {
             )}
           </div>
 
+          <div className="space-y-5">
+          <Card title="Mentor / admin notes">
+            <NotesPanel studentId={sel.student_id} userId={profile.id} onChange={setNotes}
+              studentNotes={steps.filter(s => byStep[s.step_id]?.note).map(s => ({ ...s, note: byStep[s.step_id].note }))} />
+          </Card>
           <div ref={chatRef} className="scroll-mt-20">
             <Card title={`Messages with ${first}`}>
               <MessageThread studentId={sel.student_id} mentorId={mine.mentor_id} viewer="mentor" otherName={first}
                 draft={draft} onChange={loadMessages} />
             </Card>
+          </div>
           </div>
         </div>
       </div>

@@ -178,6 +178,12 @@ export default function StudentPortal({ profile, onProfileChange }) {
       <div key={tab} className="animate-in">
         {tab === 'overview' && (
           <div className="space-y-6">
+            <div className="stagger grid gap-4 sm:grid-cols-4">
+              <Stat label="Steps completed" value={`${counts.completed} / ${steps.length}`} hint={`${Math.round(pct)}% of the roadmap`} tone="teal" />
+              <Stat label="Missed deadlines" value={counts.missed} hint="Talk these through with your mentor" tone={counts.missed ? 'rose' : 'slate'} />
+              <Stat label="Overdue now" value={overdue.length} hint="Pending steps past their date" tone={overdue.length ? 'amber' : 'slate'} />
+              <Stat label="Visa sponsorship" value={me.needs_visa_sponsorship ? 'Needed' : 'Not needed'} hint="Guides program choices" />
+            </div>
             <div className="grid gap-6 lg:grid-cols-3">
               <Card title="Coming up" className="lg:col-span-2" action={<button onClick={() => setTab('roadmap')} className="text-sm text-teal-700 hover:underline">Open roadmap →</button>}>
                 <ul className="stagger space-y-2">
@@ -229,12 +235,6 @@ export default function StudentPortal({ profile, onProfileChange }) {
                   )}
                 </div>
               </Card>
-            </div>
-            <div className="stagger grid gap-4 sm:grid-cols-4">
-              <Stat label="Steps completed" value={`${counts.completed} / ${steps.length}`} hint={`${Math.round(pct)}% of the roadmap`} tone="teal" />
-              <Stat label="Missed deadlines" value={counts.missed} hint="Talk these through with your mentor" tone={counts.missed ? 'rose' : 'slate'} />
-              <Stat label="Overdue now" value={overdue.length} hint="Pending steps past their date" tone={overdue.length ? 'amber' : 'slate'} />
-              <Stat label="Visa sponsorship" value={me.needs_visa_sponsorship ? 'Needed' : 'Not needed'} hint="Guides program choices" />
             </div>
             <div className="grid items-start gap-6 lg:grid-cols-3">
             <Card title="Phases at a glance" className="lg:col-span-2">
