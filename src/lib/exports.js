@@ -18,69 +18,100 @@ const csvCell = (v) => {
 export function exportCaseloadCsv(mentor, rows) {
   const header = ['student_id', 'name', 'email', 'applicant_type', 'needs_visa_sponsorship', 'first_choice_specialty',
     'second_choice_specialty', 'steps_completed', 'steps_missed', 'steps_pending', 'completion_pct',
-    'next_deadline', 'next_step', 'match_status', 'soap', 'last_contact'];
+    'status', 'current_stage', 'next_deadline', 'next_step', 'match_status', 'soap', 'last_activity', 'last_message'];
   const lines = rows.map(r => [
     r.student_id, r.name, r.email, r.applicant_type, r.needs_visa_sponsorship ? 'yes' : 'no',
     r.first_choice_specialty, r.second_choice_specialty, r.completed, r.missed, r.total - r.completed - r.missed,
-    r.total ? Math.round((r.completed / r.total) * 100) : 0, r.next?.due_date ?? '', r.next?.title ?? '',
+    r.total ? Math.round((r.completed / r.total) * 100) : 0, r.status?.label ?? '', r.stage ?? '', r.next?.due_date ?? '', r.next?.title ?? '',
     r.match ? MATCH_LABEL[r.match.status] : 'Not reported', r.match?.soap_participating ? 'yes' : 'no',
-    r.lastContact ?? '',
+    r.lastActivity ?? '', r.info?.last ?? '',
   ].map(csvCell).join(','));
   const csv = '﻿' + [header.join(','), ...lines].join('\r\n');
   const stamp = new Date().toISOString().slice(0, 10);
   download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `${mentor.mentor_id}_assigned_students_${stamp}.csv`);
 }
 
-export async function exportStudentPdf(mentor, student, steps, progress, match) {
+export async function exportStudentPdf(mentor, student, steps, progress, match, messages = []) {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
   const doc = new jsPDF({ unit: 'pt', format: 'letter' });
   const W = doc.internal.pageSize.getWidth();
-  const teal = [15, 118, 110];
-
-  doc.setFillColor(...teal); doc.rect(0, 0, W, 70, 'F');
-  doc.setTextColor(255); doc.setFont('helvetica', 'bold'); doc.setFontSize(18);
-  doc.text('Student progress report', 40, 38);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10);
-  doc.text(`Residency Path Organizer · prepared for ${mentor.name} · ${fmtDateTime(new Date())}`, 40, 56);
-
-  const done = progress.filter(p => p.status === 'completed').length;
-  const missed = progress.filter(p => p.status === 'missed').length;
-  doc.setTextColor(30); doc.setFontSize(14); doc.setFont('helvetica', 'bold');
-  doc.text(student.name, 40, 100);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(80);
-  const info = [
-    `${student.student_id} · ${student.email}`,
-    `${student.applicant_type} · visa sponsorship ${student.needs_visa_sponsorship ? 'needed' : 'not needed'}`,
-    `First choice ${student.first_choice_specialty} · second choice ${student.second_choice_specialty}`,
-    `Progress: ${done} of ${steps.length} steps completed (${Math.round((done / steps.length) * 100)}%), ${missed} missed`,
-    `Match outcome: ${match ? MATCH_LABEL[match.status] + (match.specialty ? ` · ${match.specialty}` : '') + (match.program ? ` · ${match.program}` : '') + (match.soap_participating ? ' · taking part in SOAP' : '') : 'not reported yet'}`,
-  ];
-  info.forEach((line, i) => doc.text(line, 40, 118 + i * 15));
-
+  const H = doc.internal.pageSize.getHeight();
+  const navy = [30, 27, 75];
+  const muted = [90, 90, 130];
+  const L = 56;
   const byStep = Object.fromEntries(progress.map(p => [p.step_id, p]));
-  autoTable(doc, {
-    startY: 200,
-    head: [['Step', 'Phase', 'Title', 'Due', 'Status', 'Completed', 'Note']],
-    body: steps.map(s => {
-      const p = byStep[s.step_id] ?? {};
-      return [s.step_id, s.phase, s.title, fmtDate(s.due_date), p.status ?? 'pending', p.completed_on ? fmtDate(p.completed_on) : '', p.note ?? ''];
-    }),
-    styles: { fontSize: 8, cellPadding: 4 },
-    headStyles: { fillColor: teal },
-    columnStyles: { 2: { cellWidth: 150 }, 6: { cellWidth: 110 } },
-    didParseCell: (d) => {
-      if (d.section === 'body' && d.column.index === 4) {
-        d.cell.styles.textColor = d.cell.raw === 'missed' ? [190, 18, 60] : d.cell.raw === 'completed' ? teal : [80, 80, 80];
-        d.cell.styles.fontStyle = 'bold';
-      }
-    },
+  const done = progress.filter(p => p.status === 'completed').length;
+  const pct = steps.length ? Math.round((done / steps.length) * 100) : 0;
+  const firstOpen = steps.find(s => byStep[s.step_id]?.status !== 'completed');
+  const lastDone = progress.map(p => p.completed_on).filter(Boolean).sort().pop();
+  let y = 70;
+
+  doc.setTextColor(...navy); doc.setFont('helvetica', 'bold'); doc.setFontSize(22);
+  doc.text(student.name, L, y); y += 22;
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...muted);
+  doc.text(`${student.email} · ${student.applicant_type} · Mentor: ${mentor.name}`, L, y); y += 20;
+  doc.setTextColor(...navy);
+  doc.text(`Overall progress: `, L, y);
+  doc.setFont('helvetica', 'bold'); doc.text(`${pct}%`, L + 85, y);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`·  ${student.status?.label ?? ''}  ·  Last activity: ${lastDone ? fmtDate(lastDone) : '—'}`, L + 112, y); y += 18;
+  doc.text('Current stage: ', L, y);
+  const stage = student.stage ?? (firstOpen ? `Phase ${firstOpen.phase} · ${firstOpen.phase_name}` : 'Roadmap complete');
+  doc.setFont('helvetica', 'bold');
+  doc.text(stage, L + 72, y);
+  const stageW = doc.getTextWidth(stage);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`(${done}/${steps.length} steps)`, L + 72 + stageW + 6, y); y += 18;
+  doc.text(`Specialty choices: ${student.first_choice_specialty} (first), ${student.second_choice_specialty} (second) · Visa sponsorship ${student.needs_visa_sponsorship ? 'needed' : 'not needed'}`, L, y); y += 18;
+  doc.text(`Match outcome: ${match ? MATCH_LABEL[match.status] + (match.specialty ? ` · ${match.specialty}` : '') + (match.program ? ` · ${match.program}` : '') + (match.soap_participating ? ' · taking part in SOAP' : '') : 'not reported yet'}`, L, y); y += 28;
+
+  const heading = (t) => { doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...navy); doc.text(t, L, y); y += 8; doc.setFont('helvetica', 'normal'); doc.setFontSize(10); };
+
+  heading('Phase progress');
+  const phases = [...new Set(steps.map(s => s.phase))].map(ph => {
+    const ps = steps.filter(s => s.phase === ph);
+    return [`Phase ${ph} — ${ps[0].phase_name}`, `${ps.filter(s => byStep[s.step_id]?.status === 'completed').length}/${ps.length}`];
   });
+  autoTable(doc, {
+    startY: y, margin: { left: L, right: L }, body: phases, theme: 'plain',
+    styles: { fontSize: 9.5, textColor: navy, cellPadding: { top: 4, bottom: 4, left: 2, right: 2 }, lineColor: [225, 225, 235], lineWidth: { bottom: 0.5 } },
+    columnStyles: { 1: { halign: 'right', cellWidth: 50 } },
+  });
+  y = doc.lastAutoTable.finalY + 24;
+
+  const open = steps.filter(s => byStep[s.step_id]?.status !== 'completed');
+  heading('Open and missed steps');
+  autoTable(doc, {
+    startY: y, margin: { left: L, right: L }, theme: 'plain',
+    head: [['Step', 'Due', 'Status', 'Note']],
+    body: open.map(s => [s.title, fmtDate(s.due_date), byStep[s.step_id]?.status ?? 'pending', byStep[s.step_id]?.note ?? '']),
+    styles: { fontSize: 9, textColor: navy, cellPadding: 3, lineColor: [225, 225, 235], lineWidth: { bottom: 0.5 } },
+    headStyles: { textColor: muted, fontStyle: 'bold' },
+    columnStyles: { 0: { cellWidth: 200 }, 3: { cellWidth: 140 } },
+    didParseCell: (d) => { if (d.section === 'body' && d.column.index === 2 && d.cell.raw === 'missed') d.cell.styles.textColor = [190, 18, 60]; },
+  });
+  y = doc.lastAutoTable.finalY + 24;
+
+  heading('Message history');
+  const recent = messages.slice(-8);
+  if (!recent.length) { doc.setTextColor(...muted); doc.text('•  None', L + 6, y + 8); y += 20; }
+  else {
+    autoTable(doc, {
+      startY: y, margin: { left: L, right: L }, theme: 'plain',
+      body: recent.map(m => [fmtDateTime(m.created_at), m.sender_role === 'mentor' ? 'Mentor' : 'Student',
+        (m.kind === 'urgent' ? '[Urgent] ' : m.kind === 'meeting_request' ? `[Meeting ${fmtDateTime(m.meeting_at)} · ${m.meeting_status}] ` : '') + (m.body ?? '')]),
+      styles: { fontSize: 8.5, textColor: navy, cellPadding: 3, lineColor: [225, 225, 235], lineWidth: { bottom: 0.5 } },
+      columnStyles: { 0: { cellWidth: 105 }, 1: { cellWidth: 50 } },
+    });
+  }
 
   const pages = doc.getNumberOfPages();
   for (let i = 1; i <= pages; i++) {
     doc.setPage(i); doc.setFontSize(8); doc.setTextColor(140);
-    doc.text('Synthetic data · shared with the student\'s consent · do not forward', 40, doc.internal.pageSize.getHeight() - 20);
-    doc.text(`Page ${i} of ${pages}`, W - 80, doc.internal.pageSize.getHeight() - 20);
+    doc.text(`${fmtDateTime(new Date())}`, L, 30);
+    doc.text(`${student.name} — Progress report`, W / 2, 30, { align: 'center' });
+    doc.text('Residency Path Organizer · synthetic data · shared with the student\'s consent', L, H - 28);
+    doc.text(`${i}/${pages}`, W - L, H - 28, { align: 'right' });
   }
-  doc.save(`${student.student_id}_${student.name.replace(/\s+/g, '_')}_report.pdf`);
+  doc.save(`${student.student_id}_${student.name.replace(/\s+/g, '_')}_progress_report.pdf`);
 }

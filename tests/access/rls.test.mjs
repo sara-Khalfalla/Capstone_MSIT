@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
 const read = (f) => readFileSync(new URL(`../../supabase/migrations/${f}`, import.meta.url), 'utf8');
-const migrations = ['20261208000001_schema.sql', '20261209000001_engagement.sql'].map(read);
+const migrations = ['20261208000001_schema.sql', '20261209000001_engagement.sql', '20261209000002_profile_photos.sql'].map(read);
 
 const U = {
   student: '00000000-0000-0000-0000-000000000001',
@@ -131,6 +131,14 @@ test('students and mentors read only their own audit entries', async () => {
   assert.ok(mine.length > 0 && mine.every(r => r.actor_id === U.student));
   const other = await as(U.other, 'select actor_id from public.audit_log');
   assert.ok(other.every(r => r.actor_id === U.other));
+});
+
+test('users can set their own profile photo but not anyone else\'s', async () => {
+  await as(U.student, `update public.profiles set avatar_path = '${U.student}/a.webp' where id = '${U.student}'`);
+  await as(U.student, `update public.profiles set avatar_path = 'x' where id = '${U.other}'`);
+  const rows = (await db.query(`select id, avatar_path from public.profiles where id in ('${U.student}', '${U.other}')`)).rows;
+  assert.equal(rows.find(r => r.id === U.student).avatar_path, `${U.student}/a.webp`);
+  assert.equal(rows.find(r => r.id === U.other).avatar_path, null);
 });
 
 test('a student cannot promote themselves to admin', async () => {

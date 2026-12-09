@@ -1,5 +1,6 @@
 import { Logo } from './SignIn.jsx';
 import { fmtDate } from '../lib/format.js';
+import { avatarUrl } from '../lib/avatar.js';
 
 export { fmtDate };
 
@@ -19,7 +20,12 @@ export default function Layout({ profile, email, onSignOut, children }) {
           <Logo />
           <div className="flex items-center gap-3 text-sm">
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${ROLE_STYLE[profile.role]}`}>{profile.role}</span>
-            <span className="hidden sm:inline text-slate-600">{profile.display_name ?? email}</span>
+            <span className="hidden items-center gap-2 text-slate-600 sm:flex">
+              {profile.avatar_path
+                ? <img src={avatarUrl(profile.avatar_path)} alt="" className="h-7 w-7 rounded-full object-cover ring-2 ring-white shadow" />
+                : <span className="grid h-7 w-7 place-items-center rounded-full bg-slate-200 text-[11px] font-semibold text-slate-700">{(profile.display_name ?? email).split(' ').map(x => x[0]).join('').slice(0, 2)}</span>}
+              {profile.display_name ?? email}
+            </span>
             <button onClick={onSignOut} className="rounded-lg border border-slate-300 px-3 py-1 text-slate-700 transition hover:bg-slate-100 active:scale-95">Sign out</button>
           </div>
         </div>
@@ -34,21 +40,22 @@ export default function Layout({ profile, email, onSignOut, children }) {
 
 // Photo banner: the photo sits on the right and fades into a solid teal panel,
 // so faces stay visible and white text always has strong contrast (WCAG AA).
-export function Hero({ image, position = 'center', eyebrow, title, subtitle, children }) {
+export function Hero({ image, src, position = 'center', eyebrow, title, subtitle, children, photoAction }) {
   return (
     <section className="animate-fade relative mb-6 overflow-hidden rounded-2xl bg-teal-950 text-white shadow-sm">
-      <img src={img(image)} alt="" aria-hidden="true" loading="eager"
-        className="absolute inset-y-0 right-0 h-full w-full object-cover opacity-90 md:w-3/5"
+      <img key={src ?? image} src={src ?? img(image)} alt="" aria-hidden="true" loading="eager"
+        className="animate-fade absolute inset-y-0 right-0 h-full w-full object-cover opacity-90 md:w-3/5"
         style={{ objectPosition: position }} />
-      <div className="absolute inset-0 bg-gradient-to-r from-teal-950 via-teal-950/85 to-teal-950/10 md:via-40%" />
-      <div className="relative flex min-h-[11rem] flex-col gap-4 p-6 sm:p-8 md:flex-row md:items-end md:justify-between">
+      <div className="absolute inset-0 bg-gradient-to-r from-teal-950 from-40% via-teal-950/60 via-65% to-teal-950/0" />
+      <div className="relative flex min-h-[11rem] flex-col items-start gap-4 p-6 sm:p-8">
         <div className="max-w-xl animate-in">
           {eyebrow && <p className="text-xs font-semibold uppercase tracking-widest text-teal-200">{eyebrow}</p>}
           <h1 className="mt-1 text-2xl font-semibold sm:text-3xl">{title}</h1>
           {subtitle && <p className="mt-1 text-sm text-teal-50/90">{subtitle}</p>}
         </div>
-        {children && <div className="animate-in" style={{ animationDelay: '.1s' }}>{children}</div>}
+        {children && <div className="animate-in w-full max-w-md" style={{ animationDelay: '.1s' }}>{children}</div>}
       </div>
+      {photoAction && <div className="absolute right-3 top-3">{photoAction}</div>}
     </section>
   );
 }
@@ -120,7 +127,7 @@ export function Pill({ tone = 'slate', children }) {
     slate: 'bg-slate-100 text-slate-700', teal: 'bg-teal-100 text-teal-800', rose: 'bg-rose-100 text-rose-800',
     amber: 'bg-amber-100 text-amber-800', violet: 'bg-violet-100 text-violet-800', sky: 'bg-sky-100 text-sky-800',
   };
-  return <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
 }
 
 export function ProgressBar({ value, light = false }) {
