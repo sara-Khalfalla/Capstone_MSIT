@@ -31,7 +31,7 @@ export function exportCaseloadCsv(mentor, rows) {
   download(new Blob([csv], { type: 'text/csv;charset=utf-8' }), `${mentor.mentor_id}_assigned_students_${stamp}.csv`);
 }
 
-export async function exportStudentPdf(mentor, student, steps, progress, match, messages = []) {
+export async function exportStudentPdf(mentor, student, steps, progress, match, messages = [], notes = []) {
   const [{ jsPDF }, { default: autoTable }] = await Promise.all([import('jspdf'), import('jspdf-autotable')]);
   const doc = new jsPDF({ unit: 'pt', format: 'letter' });
   const W = doc.internal.pageSize.getWidth();
@@ -83,15 +83,42 @@ export async function exportStudentPdf(mentor, student, steps, progress, match, 
   heading('Open and missed steps');
   autoTable(doc, {
     startY: y, margin: { left: L, right: L }, theme: 'plain',
-    head: [['Step', 'Due', 'Status', 'Note']],
-    body: open.map(s => [s.title, fmtDate(s.due_date), byStep[s.step_id]?.status ?? 'pending', byStep[s.step_id]?.note ?? '']),
+    head: [['Step', 'Due', 'Status']],
+    body: open.map(s => [s.title, fmtDate(s.due_date), byStep[s.step_id]?.status ?? 'pending']),
     styles: { fontSize: 9, textColor: navy, cellPadding: 3, lineColor: [225, 225, 235], lineWidth: { bottom: 0.5 } },
     headStyles: { textColor: muted, fontStyle: 'bold' },
-    columnStyles: { 0: { cellWidth: 200 }, 3: { cellWidth: 140 } },
+    columnStyles: { 0: { cellWidth: 300 } },
     didParseCell: (d) => { if (d.section === 'body' && d.column.index === 2 && d.cell.raw === 'missed') d.cell.styles.textColor = [190, 18, 60]; },
   });
   y = doc.lastAutoTable.finalY + 24;
 
+  const pageCheck = (need) => { if (y + need > H - 60) { doc.addPage(); y = 60; } };
+  pageCheck(80);
+  heading('Mentor notes');
+  if (!notes.length) { doc.setTextColor(...muted); doc.text('•  None', L + 6, y + 8); y += 26; }
+  else {
+    autoTable(doc, {
+      startY: y, margin: { left: L, right: L }, theme: 'plain',
+      body: notes.map(n => [fmtDate(n.created_at), { note: 'Note', concern: 'Concern', follow_up: n.resolved ? 'Follow-up (done)' : 'Follow-up' }[n.kind], n.body]),
+      styles: { fontSize: 8.5, textColor: navy, cellPadding: 3, lineColor: [225, 225, 235], lineWidth: { bottom: 0.5 } },
+      columnStyles: { 0: { cellWidth: 80 }, 1: { cellWidth: 80 } },
+    });
+    y = doc.lastAutoTable.finalY + 24;
+  }
+  const stepNotes = steps.filter(s => byStep[s.step_id]?.note);
+  if (stepNotes.length) {
+    pageCheck(60);
+    heading('Student notes on roadmap steps');
+    autoTable(doc, {
+      startY: y, margin: { left: L, right: L }, theme: 'plain',
+      body: stepNotes.map(s => [s.title, byStep[s.step_id].note]),
+      styles: { fontSize: 8.5, textColor: navy, cellPadding: 3, lineColor: [225, 225, 235], lineWidth: { bottom: 0.5 } },
+      columnStyles: { 0: { cellWidth: 180 } },
+    });
+    y = doc.lastAutoTable.finalY + 24;
+  }
+
+  pageCheck(80);
   heading('Message history');
   const recent = messages.slice(-8);
   if (!recent.length) { doc.setTextColor(...muted); doc.text('•  None', L + 6, y + 8); y += 20; }

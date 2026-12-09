@@ -44,6 +44,9 @@ export function describeAction(action, detail) {
     'meeting.held': 'marked a meeting as held',
     'meeting.missed': 'marked a meeting as missed',
     'overrides.insert': 'recorded an override',
+    'note.note': 'added a note',
+    'note.concern': 'flagged a concern',
+    'note.follow_up': 'added a follow-up',
   };
   return map[action] ?? action;
 }

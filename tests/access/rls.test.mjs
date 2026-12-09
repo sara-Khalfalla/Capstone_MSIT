@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
 const read = (f) => readFileSync(new URL(`../../supabase/migrations/${f}`, import.meta.url), 'utf8');
-const migrations = ['20261208000001_schema.sql', '20261209000001_engagement.sql', '20261209000002_profile_photos.sql'].map(read);
+const migrations = ['20261208000001_schema.sql', '20261209000001_engagement.sql', '20261209000002_profile_photos.sql', '20261209000003_mentor_notes.sql'].map(read);
 
 const U = {
   student: '00000000-0000-0000-0000-000000000001',
@@ -200,4 +200,20 @@ test('updates and sign-ins appear in the activity log with readable actions', as
   for (const a of ['auth.sign_in', 'progress.completed', 'consent.withdrawn', 'match.unmatched', 'message.urgent']) {
     assert.ok(actions.includes(a), `missing ${a}`);
   }
+});
+
+test('mentor notes: assigned mentor and admins read and write; students and other mentors cannot', async () => {
+  await as(U.mentor, `insert into public.mentor_notes (student_id, kind, body) values ('S0002', 'concern', 'Has not consented; follow up by message')`);
+  await as(U.admin, `insert into public.mentor_notes (student_id, kind, body) values ('S0001', 'follow_up', 'Check visa plan')`);
+  await assert.rejects(as(U.mentor, `insert into public.mentor_notes (student_id, body) values ('S0003', 'not my student')`));
+  await assert.rejects(as(U.student, `insert into public.mentor_notes (student_id, body) values ('S0001', 'self note')`));
+  assert.equal((await as(U.mentor, 'select count(*)::int as n from public.mentor_notes'))[0].n, 2);
+  assert.equal((await as(U.admin, 'select count(*)::int as n from public.mentor_notes'))[0].n, 2);
+  assert.deepEqual(await as(U.student, 'select * from public.mentor_notes'), [], 'students never see mentor notes');
+  assert.deepEqual(await as(U.mentor2, 'select * from public.mentor_notes'), []);
+  // only the author can resolve
+  await as(U.mentor, `update public.mentor_notes set resolved = true where kind = 'follow_up'`);
+  assert.equal((await db.query(`select resolved from public.mentor_notes where kind = 'follow_up'`)).rows[0].resolved, false);
+  await as(U.admin, `update public.mentor_notes set resolved = true where kind = 'follow_up'`);
+  assert.equal((await db.query(`select resolved from public.mentor_notes where kind = 'follow_up'`)).rows[0].resolved, true);
 });
