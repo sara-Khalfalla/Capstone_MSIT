@@ -33,7 +33,7 @@ export default function App() {
   useEffect(() => {
     if (!session) { setProfile(null); return; }
     setError('');
-    supabase.from('profiles').select('id, role, display_name').eq('id', session.user.id).single()
+    supabase.from('profiles').select('id, role, display_name, avatar_path').eq('id', session.user.id).single()
       .then(({ data, error: e }) => {
         if (e) setError('Your account has no profile yet. Ask an administrator to set up your access.');
         setProfile(data ?? null);
@@ -48,7 +48,7 @@ export default function App() {
   const View = { student: StudentPortal, mentor: MentorDashboard, admin: AdminConsole }[profile.role];
   return (
     <Layout profile={profile} email={session.user.email} onSignOut={() => supabase.auth.signOut()}>
-      <View profile={profile} />
+      <View profile={profile} onProfileChange={(patch) => setProfile(p => ({ ...p, ...patch }))} />
     </Layout>
   );
 }
