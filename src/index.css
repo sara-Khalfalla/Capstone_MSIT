@@ -3,3 +3,40 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+
+/* Motion: short, purposeful transitions that confirm an action or show where content came from. */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shimmer { 100% { transform: translateX(100%); } }
+@keyframes pop { 0% { transform: scale(.96); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+.animate-in   { animation: fade-up .45s cubic-bezier(.2, .7, .2, 1) both; }
+.animate-fade { animation: fade-in .35s ease both; }
+.animate-pop  { animation: pop .25s cubic-bezier(.2, .7, .2, 1) both; }
+
+.stagger > * { animation: fade-up .5s cubic-bezier(.2, .7, .2, 1) both; }
+.stagger > *:nth-child(2) { animation-delay: .05s; }
+.stagger > *:nth-child(3) { animation-delay: .10s; }
+.stagger > *:nth-child(4) { animation-delay: .15s; }
+.stagger > *:nth-child(5) { animation-delay: .20s; }
+.stagger > *:nth-child(6) { animation-delay: .25s; }
+
+/* Smooth open/close for accordions without measuring heights. */
+.collapsible { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+.collapsible.open { grid-template-rows: 1fr; }
+.collapsible > div { overflow: hidden; }
+
+.skeleton { position: relative; overflow: hidden; background: #e2e8f0; border-radius: .5rem; }
+.skeleton::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.6), transparent);
+  animation: shimmer 1.3s infinite;
+}
+
+/* Respect people who ask their system for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
