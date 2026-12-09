@@ -1,13 +1,47 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
-import { fmtDate, fmtDateTime, timeAgo, todayISO, daysBetween } from '../lib/format.js';
+import { fmtDate, timeAgo, todayISO, daysBetween } from '../lib/format.js';
 import { exportCaseloadCsv, exportStudentPdf } from '../lib/exports.js';
-import { Card, Hero, Stat, StatusPill, ProgressBar, Tabs, Skeleton, Pill } from './Layout.jsx';
+import { Card, Skeleton, Pill, ProgressBar } from './Layout.jsx';
 import MessageThread from './MessageThread.jsx';
 import { MatchBadge } from './MatchOutcome.jsx';
 
-// M4 Mentor dashboard (FR-07, FR-10): consenting students ranked by urgency,
-// approaching deadlines, messages and meeting requests, CSV and PDF downloads.
+// Status from completion of the steps that were due by today.
+export function studentStatus(doneDue, dueCount) {
+  if (!dueCount) return { id: 'on_track', label: 'On track', tone: 'teal' };
+  const r = doneDue / dueCount;
+  if (r >= 0.7) return { id: 'on_track', label: 'On track', tone: 'teal' };
+  if (r >= 0.5) return { id: 'attention', label: 'Needs attention', tone: 'amber' };
+  return { id: 'overdue', label: 'Overdue', tone: 'rose' };
+}
+
+const Icon = {
+  users: <path d="M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm13 9v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8" />,
+  check: <><circle cx="12" cy="12" r="9" /><path d="m8.5 12 2.5 2.5 4.5-5" /></>,
+  alert: <path d="M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />,
+  calendar: <><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18m-11 4 4 4m0-4-4 4" /></>,
+  message: <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />,
+  file: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M12 18v-6m-3 3 3 3 3-3" /></>,
+  download: <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />,
+  search: <><circle cx="11" cy="11" r="7" /><path d="m21 21-4.3-4.3" /></>,
+};
+const Svg = ({ name, className = 'h-4 w-4' }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{Icon[name]}</svg>
+);
+
+function StatCard({ icon, tone, value, label, active, onClick }) {
+  const tones = { slate: 'bg-slate-100 text-slate-700', teal: 'bg-teal-100 text-teal-700', amber: 'bg-amber-100 text-amber-700', rose: 'bg-rose-100 text-rose-700' };
+  return (
+    <button onClick={onClick} className={`rounded-2xl border bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${active ? 'border-teal-500 ring-2 ring-teal-500/20' : 'border-slate-200'}`}>
+      <span className={`grid h-10 w-10 place-items-center rounded-xl ${tones[tone]}`}><Svg name={icon} className="h-5 w-5" /></span>
+      <p className="mt-3 text-3xl font-semibold text-slate-900">{value}</p>
+      <p className="text-sm text-slate-500">{label}</p>
+    </button>
+  );
+}
+
+// M4 Mentor dashboard (FR-07, FR-10): one screen with the whole caseload; select a
+// student to see their journey and message them in the same place.
 export default function MentorDashboard({ profile }) {
   const [mine, setMine] = useState(null);
   const [contacts, setContacts] = useState([]);
@@ -16,14 +50,16 @@ export default function MentorDashboard({ profile }) {
   const [progress, setProgress] = useState([]);
   const [matches, setMatches] = useState({});
   const [msgs, setMsgs] = useState([]);
-  const [tab, setTab] = useState('students');
   const [selected, setSelected] = useState(null);
-  const [chatWith, setChatWith] = useState(null);
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
   const [draft, setDraft] = useState(null);
-  const [busy, setBusy] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [openPhase, setOpenPhase] = useState(null);
+  const chatRef = useRef(null);
 
   const loadMessages = useCallback(async () => {
-    const { data } = await supabase.from('messages').select('id, student_id, sender_role, kind, created_at, read_at, meeting_at, meeting_status').order('created_at');
+    const { data } = await supabase.from('messages').select('id, student_id, sender_role, kind, body, created_at, read_at, meeting_at, meeting_status').order('created_at');
     setMsgs(data ?? []);
   }, []);
 
@@ -46,223 +82,269 @@ export default function MentorDashboard({ profile }) {
     })();
   }, [profile.id, loadMessages]);
 
-  const due = useMemo(() => Object.fromEntries(steps.map(s => [s.step_id, s])), [steps]);
   const today = todayISO();
+  const stepById = useMemo(() => Object.fromEntries(steps.map(s => [s.step_id, s])), [steps]);
+  const dueCount = useMemo(() => steps.filter(s => s.due_date < today).length, [steps, today]);
+  const phaseNames = useMemo(() => Object.fromEntries(steps.map(s => [s.phase, s.phase_name])), [steps]);
 
-  const lastContact = useMemo(() => {
+  const msgInfo = useMemo(() => {
     const map = {};
-    msgs.forEach(m => { map[m.student_id] = m.created_at; });
-    return map;
-  }, [msgs]);
-
-  const unreadBy = useMemo(() => {
-    const map = {};
-    msgs.filter(m => m.sender_role === 'student' && !m.read_at).forEach(m => {
-      map[m.student_id] = map[m.student_id] ?? { n: 0, urgent: false };
-      map[m.student_id].n += 1;
-      if (m.kind === 'urgent') map[m.student_id].urgent = true;
-    });
-    return map;
-  }, [msgs]);
-
-  const rows = useMemo(() => students.map(s => {
-    const p = progress.filter(x => x.student_id === s.student_id);
-    const completed = p.filter(x => x.status === 'completed').length;
-    const missed = p.filter(x => x.status === 'missed').length;
-    const pending = p.filter(x => x.status === 'pending').map(x => due[x.step_id]).filter(Boolean).sort((a, b) => a.due_date.localeCompare(b.due_date));
-    const next = pending.find(x => x.due_date >= today) ?? pending[0];
-    return { ...s, completed, missed, next, overdue: pending.filter(x => x.due_date < today).length, total: p.length, match: matches[s.student_id], lastContact: lastContact[s.student_id] };
-  }).sort((a, b) => b.missed - a.missed || (a.next?.due_date ?? '9').localeCompare(b.next?.due_date ?? '9')), [students, progress, due, matches, lastContact, today]);
-
-  // Pending steps due in the next 21 days, plus anything overdue, for consenting students.
-  const deadlines = useMemo(() => {
-    const list = [];
-    for (const r of rows) {
-      progress.filter(x => x.student_id === r.student_id && x.status === 'pending').forEach(x => {
-        const s = due[x.step_id];
-        if (!s) return;
-        const days = daysBetween(today, s.due_date);
-        if (days <= 21) list.push({ student: r, step: s, days });
-      });
+    for (const m of msgs) {
+      const x = (map[m.student_id] ??= { last: null, lastStudent: null, unread: 0, urgent: false });
+      x.last = m.created_at;
+      if (m.sender_role === 'student') {
+        x.lastStudent = m.created_at;
+        if (!m.read_at) { x.unread += 1; if (m.kind === 'urgent') x.urgent = true; }
+      }
     }
-    return list.sort((a, b) => a.days - b.days);
-  }, [rows, progress, due, today]);
+    return map;
+  }, [msgs]);
 
-  const unreadTotal = Object.values(unreadBy).reduce((n, x) => n + x.n, 0);
-  const urgentOpen = Object.values(unreadBy).some(x => x.urgent);
+  // One row per assigned student. Students who do not share progress appear with
+  // their name only, so the mentor can still message them.
+  const rows = useMemo(() => {
+    const visible = Object.fromEntries(students.map(s => [s.student_id, s]));
+    return contacts.map(c => {
+      const s = visible[c.student_id];
+      const info = msgInfo[c.student_id] ?? {};
+      if (!s) return { student_id: c.student_id, name: c.name, private: true, info, lastActivity: info.lastStudent };
+      const p = progress.filter(x => x.student_id === s.student_id);
+      const completed = p.filter(x => x.status === 'completed');
+      const doneDue = completed.filter(x => stepById[x.step_id]?.due_date < today).length;
+      const pending = p.filter(x => x.status === 'pending').map(x => stepById[x.step_id]).filter(Boolean).sort((a, b) => a.due_date.localeCompare(b.due_date));
+      const missed = p.filter(x => x.status === 'missed').length;
+      const lastDone = completed.map(x => x.completed_on).filter(Boolean).sort().pop();
+      const lastActivity = [lastDone, info.lastStudent?.slice(0, 10)].filter(Boolean).sort().pop();
+      return {
+        ...s, info, missed, completed: completed.length, total: p.length,
+        pct: p.length ? Math.round((completed.length / p.length) * 100) : 0,
+        // Current stage: the phase of the next step still to do (overdue steps are followed up separately).
+        stage: (() => { const c = pending.find(x => x.due_date >= today) ?? pending[0]; return c ? `Phase ${c.phase} · ${c.phase_name}` : 'Roadmap complete'; })(),
+        next: pending.find(x => x.due_date >= today), overdue: pending.filter(x => x.due_date < today),
+        status: studentStatus(doneDue, dueCount), match: matches[s.student_id], lastActivity,
+      };
+    });
+  }, [contacts, students, progress, msgInfo, stepById, steps, today, dueCount, matches]);
 
-  function openChat(studentId, body = '', meeting = false) {
-    setChatWith(studentId);
-    setDraft(body || meeting ? { body, meeting, t: Date.now() } : null);
-    setTab('messages');
+  const counts = useMemo(() => ({
+    all: rows.length,
+    on_track: rows.filter(r => r.status?.id === 'on_track').length,
+    attention: rows.filter(r => r.status?.id === 'attention').length,
+    overdue: rows.filter(r => r.status?.id === 'overdue').length,
+  }), [rows]);
+
+  const order = { overdue: 0, attention: 1, on_track: 2 };
+  const shown = rows
+    .filter(r => filter === 'all' || r.status?.id === filter)
+    .filter(r => !query.trim() || `${r.name} ${r.email ?? ''} ${r.first_choice_specialty ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()))
+    .sort((a, b) => (b.info.urgent - a.info.urgent) || (b.info.unread - a.info.unread)
+      || ((order[a.status?.id] ?? 3) - (order[b.status?.id] ?? 3)) || a.name.localeCompare(b.name));
+
+  const inbox = rows.filter(r => r.info.unread).sort((a, b) => b.info.urgent - a.info.urgent);
+
+  function open(id, opts = {}) {
+    setSelected(id);
+    setOpenPhase(null);
+    setDraft(opts.body || opts.meeting ? { body: opts.body ?? '', meeting: !!opts.meeting, t: Date.now() } : null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (opts.focusChat) setTimeout(() => chatRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
   }
 
-  async function downloadPdf(r) {
-    setBusy(r.student_id);
+  async function pdf(r) {
+    setBusy(true);
     try {
-      await exportStudentPdf(mine, r, steps, progress.filter(p => p.student_id === r.student_id), r.match);
-    } finally { setBusy(''); }
+      await exportStudentPdf(mine, r, steps, progress.filter(p => p.student_id === r.student_id), r.match, msgs.filter(m => m.student_id === r.student_id));
+    } finally { setBusy(false); }
   }
 
   if (!mine) return <Skeleton rows={5} />;
 
-  const hidden = contacts.length - students.length;
-  const attention = rows.filter(r => r.missed >= 5).length;
   const sel = selected ? rows.find(r => r.student_id === selected) : null;
-  const chatContact = contacts.find(c => c.student_id === chatWith);
-  const meetingsUpcoming = msgs.filter(m => m.kind === 'meeting_request' && ['requested', 'confirmed'].includes(m.meeting_status) && new Date(m.meeting_at) > new Date()).length;
 
-  return (
-    <div>
-      <Hero image="mentor-hero" position="center 14%" eyebrow={`Residency mentor · ${mine.specialty}`} title={mine.name}
-        subtitle="Your caseload, ranked so the students who need you most are at the top.">
-        <div className="grid grid-cols-3 gap-2">
-          <Stat glass label="Assigned" value={contacts.length} />
-          <Stat glass label="Sharing" value={students.length} />
-          <Stat glass label="Unread" value={unreadTotal} />
+  // ---------------- Student detail ----------------
+  if (sel) {
+    const first = sel.name.split(' ')[0];
+    const byStep = Object.fromEntries(progress.filter(p => p.student_id === sel.student_id).map(p => [p.step_id, p]));
+    const phases = [...new Set(steps.map(s => s.phase))];
+    return (
+      <div key={sel.student_id} className="animate-in space-y-5">
+        <button onClick={() => setSelected(null)} className="inline-flex items-center gap-1 text-sm font-medium text-teal-700 transition hover:-translate-x-0.5">← All students</button>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-semibold text-slate-900">{sel.name}</h1>
+              {sel.private ? (
+                <p className="mt-1 text-sm text-slate-500">{sel.student_id} · has not shared roadmap progress with you. You can still message them.</p>
+              ) : (
+                <>
+                  <p className="mt-1 text-sm text-slate-500">{sel.email} · {sel.applicant_type}{sel.needs_visa_sponsorship ? ' · needs visa sponsorship' : ''} · first choice {sel.first_choice_specialty}, second {sel.second_choice_specialty}</p>
+                  <p className="mt-1 text-sm text-slate-700">{sel.stage} · {sel.completed}/{sel.total} steps · <span className="font-semibold">{sel.pct}%</span> · last activity {sel.lastActivity ? fmtDate(sel.lastActivity) : '—'}</p>
+                  <div className="mt-2 flex flex-wrap gap-2"><Pill tone={sel.status.tone}>{sel.status.label}</Pill><MatchBadge outcome={sel.match} />{sel.missed > 0 && <Pill tone="rose">{sel.missed} missed</Pill>}</div>
+                </>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <button onClick={() => chatRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-200 active:scale-95"><Svg name="message" /> Message</button>
+              {!sel.private && (
+                <button onClick={() => pdf(sel)} disabled={busy}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-4 py-2 text-sm font-medium text-slate-800 transition hover:bg-slate-200 active:scale-95 disabled:opacity-60"><Svg name="file" /> {busy ? 'Preparing…' : 'PDF report'}</button>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="space-y-5">
+            {!sel.private && (sel.next || sel.overdue.length > 0) && (
+              <Card title="Deadlines to follow up">
+                <ul className="space-y-2">
+                  {[...sel.overdue.slice(0, 3), ...(sel.next ? [sel.next] : [])].map(s => {
+                    const d = daysBetween(today, s.due_date);
+                    return (
+                      <li key={s.step_id} className="flex items-center gap-3 rounded-lg bg-slate-50 p-2.5">
+                        <span className={`w-20 shrink-0 rounded-md px-2 py-1 text-center text-xs font-medium ${d < 0 ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-800'}`}>{d < 0 ? `${-d} day${d === -1 ? '' : 's'} late` : d === 0 ? 'due today' : `in ${d} day${d === 1 ? '' : 's'}`}</span>
+                        <span className="flex-1 text-sm text-slate-800">{s.title}<span className="block text-xs text-slate-500">due {fmtDate(s.due_date)}</span></span>
+                        <button onClick={() => open(sel.student_id, { body: `Hi ${first}, a reminder that "${s.title}" ${d < 0 ? 'was due' : 'is due'} on ${fmtDate(s.due_date)}. Let's meet to plan it.`, meeting: true, focusChat: true })}
+                          className="rounded-full bg-violet-700 px-3 py-1 text-xs font-medium text-white transition hover:bg-violet-800 active:scale-95">Remind & meet</button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </Card>
+            )}
+
+            {!sel.private && (
+              <Card title="Journey progress">
+                <div className="space-y-2">
+                  {phases.map(ph => {
+                    const ps = steps.filter(s => s.phase === ph);
+                    const done = ps.filter(s => byStep[s.step_id]?.status === 'completed').length;
+                    const missed = ps.some(s => byStep[s.step_id]?.status === 'missed');
+                    const isOpen = openPhase === ph;
+                    return (
+                      <div key={ph} className={`rounded-xl border transition ${isOpen ? 'border-teal-300' : 'border-slate-200'}`}>
+                        <button onClick={() => setOpenPhase(isOpen ? null : ph)} aria-expanded={isOpen} className="flex w-full items-center gap-3 px-3 py-2.5 text-left">
+                          <span className={`grid h-7 w-7 place-items-center rounded-md text-xs font-semibold ${done === ps.length ? 'bg-teal-600 text-white' : missed ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700'}`}>{ph}</span>
+                          <span className="flex-1 text-sm font-medium text-slate-900">{phaseNames[ph]}</span>
+                          <span className="text-xs text-slate-500">{done}/{ps.length}</span>
+                          <span className={`text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}>▾</span>
+                        </button>
+                        <div className={`collapsible ${isOpen ? 'open' : ''}`}>
+                          <div>
+                            <ul className="space-y-1.5 border-t border-slate-100 px-4 py-3">
+                              {ps.map(s => {
+                                const st = byStep[s.step_id]?.status ?? 'pending';
+                                return (
+                                  <li key={s.step_id} className="flex items-start gap-2 text-sm">
+                                    <span className={`mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full border text-[10px] ${st === 'completed' ? 'border-teal-600 text-teal-700' : st === 'missed' ? 'border-rose-500 text-rose-600' : 'border-slate-300'}`}>{st === 'completed' ? '✓' : st === 'missed' ? '!' : ''}</span>
+                                    <span className={st === 'completed' ? 'text-slate-400 line-through' : st === 'missed' ? 'text-rose-700' : 'text-slate-700'}>
+                                      {s.title} <span className="text-xs text-slate-400 no-underline">· {fmtDate(s.due_date)}</span>
+                                      {byStep[s.step_id]?.note && <span className="block text-xs italic text-slate-500">“{byStep[s.step_id].note}”</span>}
+                                    </span>
+                                  </li>
+                                );
+                              })}
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Card>
+            )}
+          </div>
+
+          <div ref={chatRef} className="scroll-mt-20">
+            <Card title={`Messages with ${first}`}>
+              <MessageThread studentId={sel.student_id} mentorId={mine.mentor_id} viewer="mentor" otherName={first}
+                draft={draft} onChange={loadMessages} />
+            </Card>
+          </div>
         </div>
-      </Hero>
-
-      <Tabs active={tab} onChange={setTab} tabs={[
-        { id: 'students', label: 'Students' },
-        { id: 'deadlines', label: 'Deadlines', badge: deadlines.filter(d => d.days >= 0 && d.days <= 14).length },
-        { id: 'messages', label: 'Messages', badge: unreadTotal, urgent: urgentOpen },
-      ]} />
-
-      <div key={tab} className="animate-in">
-        {tab === 'students' && (
-          <div className="space-y-6">
-            <div className="stagger grid gap-4 sm:grid-cols-4">
-              <Stat label="Sharing progress" value={students.length} hint="Visible to you" tone="teal" />
-              <Stat label="Not sharing" value={hidden} hint="You can still message them" />
-              <Stat label="Need a check-in" value={attention} hint="Five or more missed deadlines" tone={attention ? 'rose' : 'slate'} />
-              <Stat label="Upcoming meetings" value={meetingsUpcoming} hint="Requested or confirmed" tone="violet" />
-            </div>
-
-            <div className="grid gap-6 lg:grid-cols-5">
-              <Card title="Students by urgency" flush className="lg:col-span-3"
-                action={<button onClick={() => exportCaseloadCsv(mine, rows)} className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-50 active:scale-95">⬇ Download CSV</button>}>
-                <table className="w-full text-sm">
-                  <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-                    <tr><th className="px-4 py-2">Student</th><th className="px-2 py-2">Progress</th><th className="px-2 py-2">Missed</th><th className="px-4 py-2">Next deadline</th></tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {rows.map(r => (
-                      <tr key={r.student_id} onClick={() => setSelected(r.student_id)}
-                        className={`cursor-pointer transition hover:bg-teal-50/60 ${selected === r.student_id ? 'bg-teal-50' : ''}`}>
-                        <td className="px-4 py-2.5">
-                          <p className="font-medium text-slate-900">{r.name} {unreadBy[r.student_id]?.urgent && <Pill tone="rose">urgent</Pill>}</p>
-                          <p className="text-xs text-slate-500">{r.applicant_type}{r.needs_visa_sponsorship && ' · visa sponsorship'}</p>
-                        </td>
-                        <td className="w-28 px-2 py-2.5"><ProgressBar value={r.total ? (r.completed / r.total) * 100 : 0} />
-                          <span className="text-xs text-slate-500">{r.completed}/{r.total}</span></td>
-                        <td className="px-2 py-2.5">
-                          <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${r.missed >= 5 ? 'bg-rose-100 text-rose-800' : r.missed ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}`}>{r.missed}</span>
-                        </td>
-                        <td className="px-4 py-2.5 text-xs text-slate-600">{r.next ? <>{fmtDate(r.next.due_date)}{r.next.due_date < today && <span className="ml-1 font-medium text-amber-700">overdue</span>}<br /><span className="text-slate-400">{r.next.title}</span></> : '—'}</td>
-                      </tr>
-                    ))}
-                    {!rows.length && <tr><td colSpan={4} className="px-4 py-6 text-center text-slate-500">No students are sharing progress with you yet.</td></tr>}
-                  </tbody>
-                </table>
-              </Card>
-
-              <Card title={sel ? sel.name : 'Student detail'} className="lg:col-span-2"
-                action={sel && <button disabled={busy === sel.student_id} onClick={() => downloadPdf(sel)} className="rounded-lg bg-teal-700 px-3 py-1 text-xs font-medium text-white transition hover:bg-teal-800 active:scale-95 disabled:opacity-60">{busy === sel.student_id ? 'Preparing…' : '⬇ PDF report'}</button>}>
-                {!sel ? (
-                  <p className="text-sm text-slate-500">Select a student to see their roadmap, Match outcome and contact history. Students who have not consented are never sent to this page.</p>
-                ) : (
-                  <div key={sel.student_id} className="animate-fade">
-                    <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-slate-500">
-                      <MatchBadge outcome={sel.match} />
-                      <span>Last contact {timeAgo(sel.lastContact)}</span>
-                    </div>
-                    <p className="mb-3 text-sm text-slate-500">First choice {sel.first_choice_specialty} · second choice {sel.second_choice_specialty}</p>
-                    <div className="mb-4 grid grid-cols-2 gap-2">
-                      <button onClick={() => openChat(sel.student_id)} className="rounded-lg border border-teal-700 px-3 py-1.5 text-sm font-medium text-teal-800 transition hover:bg-teal-50 active:scale-95">Message</button>
-                      <button onClick={() => openChat(sel.student_id, `Hi ${sel.name.split(' ')[0]}, let's meet to review your progress${sel.next ? ` before "${sel.next.title}" on ${fmtDate(sel.next.due_date)}` : ''}.`, true)}
-                        className="rounded-lg bg-violet-700 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-violet-800 active:scale-95">Request meeting</button>
-                    </div>
-                    <ul className="max-h-[24rem] space-y-1.5 overflow-y-auto pr-1">
-                      {steps.map(s => {
-                        const p = progress.find(x => x.student_id === sel.student_id && x.step_id === s.step_id);
-                        const overdue = p?.status === 'pending' && s.due_date < today;
-                        return (
-                          <li key={s.step_id} className="flex items-start justify-between gap-2 text-sm">
-                            <span className="text-slate-700">
-                              <span className="mr-1 text-xs text-slate-400">{s.step_id}</span>{s.title}
-                              {overdue && <span className="ml-1 text-xs text-amber-700">overdue</span>}
-                              {p?.note && <span className="block text-xs italic text-slate-500">“{p.note}”</span>}
-                            </span>
-                            <StatusPill status={p?.status ?? 'pending'} />
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  </div>
-                )}
-              </Card>
-            </div>
-          </div>
-        )}
-
-        {tab === 'deadlines' && (
-          <Card title="Approaching and overdue deadlines" flush>
-            <p className="px-5 pb-3 text-sm text-slate-500">Pending steps due in the next three weeks, and overdue steps, for students who share progress. Use <em>Message</em> or <em>Meet</em> to reach out before a deadline passes.</p>
-            <ul className="stagger divide-y divide-slate-100">
-              {deadlines.slice(0, 60).map(({ student, step, days }) => (
-                <li key={student.student_id + step.step_id} className="flex flex-wrap items-center gap-3 px-5 py-3 transition hover:bg-slate-50">
-                  <div className={`grid h-12 w-14 shrink-0 place-items-center rounded-lg text-center text-xs ${days < 0 ? 'bg-rose-100 text-rose-800' : days <= 7 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}`}>
-                    <span className="text-base font-semibold leading-none">{Math.abs(days)}</span>{days < 0 ? 'days late' : 'days left'}
-                  </div>
-                  <div className="min-w-48 flex-1">
-                    <p className="text-sm font-medium text-slate-900">{student.name}</p>
-                    <p className="text-xs text-slate-500">{step.title} · due {fmtDate(step.due_date)}</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <button onClick={() => openChat(student.student_id, `Hi ${student.name.split(' ')[0]}, a reminder that "${step.title}" ${days < 0 ? 'was due' : 'is due'} on ${fmtDate(step.due_date)}. How can I help you finish it?`)}
-                      className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 transition hover:bg-white active:scale-95">Message</button>
-                    <button onClick={() => openChat(student.student_id, `Hi ${student.name.split(' ')[0]}, let's meet to plan "${step.title}" (due ${fmtDate(step.due_date)}).`, true)}
-                      className="rounded-lg bg-violet-700 px-3 py-1 text-xs font-medium text-white transition hover:bg-violet-800 active:scale-95">Meet</button>
-                  </div>
-                </li>
-              ))}
-              {!deadlines.length && <li className="px-5 py-6 text-center text-sm text-slate-500">No deadlines in the next three weeks.</li>}
-            </ul>
-          </Card>
-        )}
-
-        {tab === 'messages' && (
-          <div className="grid gap-6 lg:grid-cols-3">
-            <Card title="Assigned students" flush>
-              <ul className="max-h-[32rem] divide-y divide-slate-100 overflow-y-auto">
-                {[...contacts].sort((a, b) => (unreadBy[b.student_id]?.urgent ? 1 : 0) - (unreadBy[a.student_id]?.urgent ? 1 : 0)
-                  || (lastContact[b.student_id] ?? '').localeCompare(lastContact[a.student_id] ?? '')).map(c => (
-                  <li key={c.student_id}>
-                    <button onClick={() => { setChatWith(c.student_id); setDraft(null); }}
-                      className={`flex w-full items-center gap-3 px-5 py-3 text-left transition hover:bg-slate-50 ${chatWith === c.student_id ? 'bg-teal-50' : ''}`}>
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-slate-200 text-xs font-semibold text-slate-700">
-                        {c.name.split(' ').map(x => x[0]).join('').slice(0, 2)}
-                      </span>
-                      <span className="flex-1">
-                        <span className="block text-sm font-medium text-slate-900">{c.name}</span>
-                        <span className="block text-xs text-slate-500">{c.shares_progress ? 'Shares progress' : 'Not sharing progress'} · {lastContact[c.student_id] ? timeAgo(lastContact[c.student_id]) : 'no contact yet'}</span>
-                      </span>
-                      {unreadBy[c.student_id] && <Pill tone={unreadBy[c.student_id].urgent ? 'rose' : 'teal'}>{unreadBy[c.student_id].urgent ? 'urgent' : unreadBy[c.student_id].n}</Pill>}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-            <Card title={chatContact ? `Conversation with ${chatContact.name}` : 'Conversation'} className="lg:col-span-2">
-              {chatContact ? (
-                <MessageThread studentId={chatContact.student_id} mentorId={mine.mentor_id} viewer="mentor" otherName={chatContact.name.split(' ')[0]}
-                  draft={draft} onChange={loadMessages} />
-              ) : <p className="text-sm text-slate-500">Choose a student to read and send messages or request a meeting. Upcoming meetings: {meetingsUpcoming}. Last update {fmtDateTime(new Date())}.</p>}
-            </Card>
-          </div>
-        )}
       </div>
+    );
+  }
+
+  // ---------------- Caseload dashboard ----------------
+  return (
+    <div className="space-y-6">
+      <div className="animate-in flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold text-slate-900">Mentor console</h1>
+          <p className="text-sm text-slate-500">{mine.name} · {mine.specialty} · caseload cap {mine.caseload_cap}</p>
+        </div>
+      </div>
+
+      <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard icon="users" tone="slate" value={counts.all} label="Assigned students" active={filter === 'all'} onClick={() => setFilter('all')} />
+        <StatCard icon="check" tone="teal" value={counts.on_track} label="On track" active={filter === 'on_track'} onClick={() => setFilter('on_track')} />
+        <StatCard icon="alert" tone="amber" value={counts.attention} label="Needs attention" active={filter === 'attention'} onClick={() => setFilter('attention')} />
+        <StatCard icon="calendar" tone="rose" value={counts.overdue} label="Overdue" active={filter === 'overdue'} onClick={() => setFilter('overdue')} />
+      </div>
+
+      {inbox.length > 0 && (
+        <div className="animate-in flex flex-wrap items-center gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm">
+          <Svg name="message" className="h-5 w-5 text-rose-700" />
+          <span className="font-medium text-rose-900">New messages:</span>
+          {inbox.map(r => (
+            <button key={r.student_id} onClick={() => open(r.student_id, { focusChat: true })}
+              className={`rounded-full px-3 py-1 text-xs font-medium transition active:scale-95 ${r.info.urgent ? 'bg-rose-600 text-white hover:bg-rose-700' : 'bg-white text-rose-800 ring-1 ring-rose-200 hover:bg-rose-100'}`}>
+              {r.name}{r.info.urgent ? ' · urgent' : ` · ${r.info.unread}`}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <section>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold text-slate-900">Your students</h2>
+          <div className="flex items-center gap-2">
+            <label className="flex items-center gap-2 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-500 focus-within:border-teal-600">
+              <Svg name="search" />
+              <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search students…" className="w-44 bg-transparent text-slate-800 outline-none" />
+            </label>
+            <button onClick={() => exportCaseloadCsv(mine, rows.filter(r => !r.private))}
+              className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-4 py-1.5 text-sm font-medium text-slate-800 transition hover:bg-slate-200 active:scale-95"><Svg name="download" /> CSV</button>
+          </div>
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr>
+                <th className="px-5 py-3">Student</th><th className="hidden px-3 py-3 md:table-cell">Specialty</th>
+                <th className="px-3 py-3">Current stage</th><th className="px-3 py-3">Progress</th><th className="px-3 py-3">Status</th>
+                <th className="hidden px-3 py-3 sm:table-cell">Last activity</th><th className="w-8" />
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {shown.map(r => (
+                <tr key={r.student_id} onClick={() => open(r.student_id)} className="cursor-pointer transition hover:bg-teal-50/50">
+                  <td className="px-5 py-3">
+                    <p className="flex items-center gap-2 font-medium text-slate-900">{r.name}
+                      {r.info.unread > 0 && <span title="Unread messages" className={`inline-flex items-center gap-1 rounded-full px-1.5 text-[11px] ${r.info.urgent ? 'bg-rose-600 text-white' : 'bg-teal-100 text-teal-800'}`}><Svg name="message" className="h-3 w-3" />{r.info.unread}</span>}
+                    </p>
+                    <p className="text-xs text-slate-500">{r.email ?? r.student_id}</p>
+                  </td>
+                  <td className="hidden whitespace-nowrap px-3 py-3 text-slate-600 md:table-cell">{r.first_choice_specialty ?? '—'}</td>
+                  <td className="px-3 py-3 text-slate-700">{r.private ? <span className="text-slate-400">Not sharing progress</span> : r.stage}</td>
+                  <td className="w-36 px-3 py-3">{r.private ? <span className="text-slate-300">—</span> : (
+                    <div className="flex items-center gap-2"><div className="flex-1"><ProgressBar value={r.pct} /></div><span className="w-9 text-right text-xs font-medium text-slate-600">{r.pct}%</span></div>
+                  )}</td>
+                  <td className="px-3 py-3">{r.private ? <Pill>Private</Pill> : <Pill tone={r.status.tone}>{r.status.label}</Pill>}</td>
+                  <td className="hidden px-3 py-3 text-xs text-slate-500 sm:table-cell">{r.lastActivity ? fmtDate(r.lastActivity) : '—'}</td>
+                  <td className="pr-4 text-slate-400">›</td>
+                </tr>
+              ))}
+              {!shown.length && <tr><td colSpan={7} className="px-5 py-8 text-center text-slate-500">No students match this view.</td></tr>}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-2 text-xs text-slate-400">Status compares steps completed with steps due so far: on track 70% or more, needs attention 50–69%, overdue under 50%. Last contact with any student: {timeAgo(msgs.at(-1)?.created_at)}.</p>
+      </section>
     </div>
   );
 }
