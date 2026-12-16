@@ -29,7 +29,7 @@ jobs:
           python scripts/build_engagement_seed.py
       - name: Check committed data matches the generators
         run: git diff --exit-code -- data supabase/seed
-      - name: Unit tests with coverage (NFR-06: engine at least 80%)
+      - name: "Unit tests with coverage (NFR-06: engine at least 80%)"
         run: pytest -v --cov=rpo_engine --cov-branch --cov-report=term-missing --cov-fail-under=80
 
   web:
