@@ -20,7 +20,8 @@ All data in this repository is synthetic. No real student, mentor, or institutio
 | `src/` | Front-end application (React, Vite, Tailwind) |
 | `supabase/migrations/` | Database schema and Row Level Security policies |
 | `supabase/seed/` | SQL to load the synthetic cohort and link the demo accounts |
-| `scripts/` | Tooling, including the synthetic cohort generator |
+| `rpo_engine/` | Cohort guidance engine (M3): readiness score, priority-first matching, evaluation |
+| `scripts/` | Tooling: synthetic cohort generator, baseline, guidance run, seed builders |
 | `data/synthetic/` | Generated synthetic datasets used for development and tests |
 | `tests/` | Python tests; `tests/access/` holds the access-control tests |
 | `.github/workflows/` | Continuous integration (`ci.yml`) and deployment to GitHub Pages (`deploy.yml`) |
@@ -30,6 +31,10 @@ All data in this repository is synthetic. No real student, mentor, or institutio
 - `main`: stable, reviewed work. Updated only by merging `develop` at a milestone.
 - `develop`: integration branch for completed features.
 - `feature/<name>`: one focused change each, merged into `develop` through a pull request.
+
+## Versions and releases
+
+Each course milestone is an annotated tag on `main` and a GitHub release, numbered with semantic versioning (`vMAJOR.MINOR.PATCH`). While RPO is in development the major number stays 0 and the minor number follows the unit: `v0.3.0` initial development (Unit 3), `v0.4.0` working prototype (Unit 4), `v0.5.0` guidance engine with unit tests (Unit 5). A patch number marks a fix between milestones. Release notes are generated from the pull requests merged since the previous tag. The older `unit-3` tag points at the same commit as `v0.3.0`.
 
 Commit messages follow a `type(scope): summary` format, for example `feat(data): add synthetic cohort generator (M7)`. Requirement IDs (FR-xx, NFR-xx) are referenced where a change implements them.
 
@@ -62,9 +67,10 @@ npm test         # access-control tests
 pip install -r requirements.txt
 python scripts/generate_cohort.py --students 500 --mentors 25 --seed 5910
 python scripts/baseline_assign.py      # baseline mentor assignment (run 1)
+python scripts/run_guidance.py         # guidance engine: readiness scores and assignments (run 2)
 python scripts/build_seed_sql.py       # regenerate supabase/seed/01-03
 python scripts/build_engagement_seed.py  # synthetic contact history (05)
-pytest
+pytest --cov=rpo_engine --cov-branch   # unit tests with coverage
 ```
 
 ## Status
@@ -73,9 +79,9 @@ pytest
 |---|---|---|
 | 1 | Problem definition and literature review | Done |
 | 2 | Proposal, scope, and risk plan | Done |
-| 3 | Architecture, requirements, repository, synthetic data | Done (tag unit-3) |
-| 4 | Prototype: sign-in, three roles, roadmap, mentor view, messaging, Match outcome and SOAP guidance, admin engagement view, exports, access tests, deployment | Done |
-| 5 | Cohort guidance engine | Planned |
+| 3 | Architecture, requirements, repository, synthetic data | Done (v0.3.0) |
+| 4 | Prototype: sign-in, three roles, roadmap, mentor view, messaging, Match outcome and SOAP guidance, admin engagement view, exports, access tests, deployment | Done (v0.4.0) |
+| 5 | Cohort guidance engine: deadline-weighted readiness score, priority-first matching, unit tests with coverage gate, semantic-version releases | Done (v0.5.0) |
 | 6 | Mentor dashboard and integration | Planned |
 | 7 | Testing, security review, documentation | Planned |
 | 8 | Final report and presentation | Planned |
