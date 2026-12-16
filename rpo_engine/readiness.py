@@ -43,6 +43,8 @@ def step_weight(days_since_due: int) -> float:
 
 
 def tier_for(score: float) -> str:
+    if math.isnan(score):
+        raise ValueError("readiness score is NaN")
     if score >= ON_TRACK:
         return "on_track"
     if score >= CHECK_IN:
@@ -62,9 +64,17 @@ def score_student(steps: pd.DataFrame, as_of: date) -> Readiness:
     weights = days_since.map(step_weight)
 
     completed_due = done[is_due]
-    completion = float((weights * completed_due).sum() / weights.sum())
-    on_time = (done_dates[is_due & done] <= due_dates[is_due & done])
-    timeliness = float(on_time.mean())
+    # Guards found by the unit tests: nothing due yet would divide by zero, and
+    # no completed steps would make timeliness NaN (and NaN fell into "priority").
+    if weights.sum() == 0:
+        completion = 1.0
+    else:
+        completion = float((weights * completed_due).sum() / weights.sum())
+    on_time = done_dates[is_due & done] <= due_dates[is_due & done]
+    if len(on_time):
+        timeliness = float(on_time.mean())
+    else:
+        timeliness = 1.0 if not is_due.any() else 0.0
 
     score = round(100 * (WEIGHTS["completion"] * completion + WEIGHTS["timeliness"] * timeliness), 2)
 
