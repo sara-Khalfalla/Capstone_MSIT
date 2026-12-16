@@ -89,3 +89,15 @@ def test_same_input_gives_same_assignments():
                       for i, t in enumerate(["priority", "on_track", "check_in"] * 3)])
     m = mentors(("M1", "Pediatrics", 4), ("M2", "Pediatrics", 4), ("M3", "Psychiatry", 4))
     pd.testing.assert_frame_equal(assign(s, m, r), assign(s, m, r))
+
+
+def test_overrides_beyond_a_mentors_cap_are_rejected():
+    # Found while checking the partial branch in the coverage report: pinned
+    # students were placed without any cap check, so overrides could silently
+    # push a mentor over their caseload cap (FR-06).
+    s, r = students(("S1", "Pediatrics", "Psychiatry", "on_track"),
+                    ("S2", "Pediatrics", "Psychiatry", "on_track"),
+                    ("S3", "Pediatrics", "Psychiatry", "priority"))
+    m = mentors(("M1", "Pediatrics", 1), ("M2", "Psychiatry", 2))
+    with pytest.raises(ValueError, match="over the cap"):
+        assign(s, m, r, pinned={"S1": "M1", "S2": "M1"})
