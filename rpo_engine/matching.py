@@ -29,6 +29,10 @@ def assign(students: pd.DataFrame, mentors: pd.DataFrame, readiness: pd.DataFram
     unknown = sorted(set(pinned.values()) - set(cap))
     if unknown:
         raise ValueError(f"override names unknown mentor(s): {', '.join(unknown)}")
+    pinned_load = pd.Series(list(pinned.values()), dtype=object).value_counts()
+    over = sorted(m for m, n in pinned_load.items() if n > cap[m])
+    if over:
+        raise ValueError(f"overrides put mentor(s) over the cap: {', '.join(over)}")
 
     load = {m: 0 for m in cap}
     priority_load = {m: 0 for m in cap}
