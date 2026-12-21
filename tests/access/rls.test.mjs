@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
 
 const read = (f) => readFileSync(new URL(`../../supabase/migrations/${f}`, import.meta.url), 'utf8');
-const migrations = ['20261208000001_schema.sql', '20261209000001_engagement.sql', '20261209000002_profile_photos.sql', '20261209000003_mentor_notes.sql'].map(read);
+const migrations = ['20261208000001_schema.sql', '20261209000001_engagement.sql', '20261209000002_profile_photos.sql', '20261209000003_mentor_notes.sql', '20261221000001_guidance_runs.sql'].map(read);
 
 const U = {
   student: '00000000-0000-0000-0000-000000000001',
@@ -216,4 +216,46 @@ test('mentor notes: assigned mentor and admins read and write; students and othe
   assert.equal((await db.query(`select resolved from public.mentor_notes where kind = 'follow_up'`)).rows[0].resolved, false);
   await as(U.admin, `update public.mentor_notes set resolved = true where kind = 'follow_up'`);
   assert.equal((await db.query(`select resolved from public.mentor_notes where kind = 'follow_up'`)).rows[0].resolved, true);
+});
+
+// --- Unit 6: guidance engine output in the database ---------------------------
+
+test('readiness scores follow the same visibility as progress', async () => {
+  await db.exec(`insert into public.readiness_scores values
+    (2, 'S0001', 82.5, 'on_track', '{"due_steps": 2}'),
+    (2, 'S0002', 31.0, 'priority', '{"due_steps": 2}'),
+    (2, 'S0003', 64.0, 'check_in', '{"due_steps": 2}')`);
+  assert.deepEqual(ids(await as(U.mentor, 'select student_id from public.readiness_scores')), ['S0001']);
+  assert.deepEqual(ids(await as(U.mentor2, 'select student_id from public.readiness_scores')), ['S0003']);
+  assert.deepEqual(ids(await as(U.student, 'select student_id from public.readiness_scores')), ['S0001']);
+  assert.equal((await as(U.admin, 'select count(*)::int as n from public.readiness_scores'))[0].n, 3);
+});
+
+test('a proposed engine run changes no one\'s mentor until it is activated', async () => {
+  // The engine proposes moving S0003 to M001.
+  await db.exec(`insert into public.assignment_runs (run_id, method, status) values (2, 'guidance_engine', 'proposed');
+    insert into public.assignments values (2, 'S0001', 'M001', 1.0), (2, 'S0002', 'M001', 1.0), (2, 'S0003', 'M001', 0.6)`);
+  assert.equal((await db.query('select public.latest_run() as r')).rows[0].r, 1);
+  assert.deepEqual(ids(await as(U.mentor, 'select student_id from public.students')), ['S0001']);
+  assert.deepEqual(ids(await as(U.mentor2, 'select student_id from public.students')), ['S0003']);
+  const mine = await as(U.student, 'select run_id from public.assignments');
+  assert.deepEqual(mine.map(r => r.run_id), [1], 'students see only the active run');
+  assert.equal((await as(U.admin, 'select count(*)::int as n from public.assignments'))[0].n, 6, 'admins compare both runs');
+  // Only one run can be active at a time.
+  await assert.rejects(db.exec(`update public.assignment_runs set status = 'active' where run_id = 2`));
+});
+
+test('activating a run moves visibility to the new assignments', async () => {
+  await db.exec(`update public.assignment_runs set status = 'archived' where run_id = 1;
+    update public.assignment_runs set status = 'active' where run_id = 2`);
+  assert.deepEqual(ids(await as(U.mentor, 'select student_id from public.students')), ['S0001', 'S0003']);
+  assert.deepEqual(await as(U.mentor2, 'select student_id from public.students'), []);
+  await db.exec(`update public.assignment_runs set status = 'proposed' where run_id = 2;
+    update public.assignment_runs set status = 'active' where run_id = 1`);
+});
+
+test('assignment runs are readable but cannot be changed from the app', async () => {
+  assert.equal((await as(U.mentor, 'select count(*)::int as n from public.assignment_runs'))[0].n, 2);
+  await assert.rejects(as(U.admin, `update public.assignment_runs set status = 'archived' where run_id = 1`));
+  await assert.rejects(as(U.mentor, `insert into public.assignment_runs (run_id, method, status) values (9, 'baseline', 'proposed')`));
 });
