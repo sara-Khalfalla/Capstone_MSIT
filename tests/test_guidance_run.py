@@ -58,3 +58,26 @@ def test_disparity_report_shows_no_gap_between_applicant_groups(result):
     assert set(table.index) == {"US citizen IMG", "Non-US citizen IMG"}
     assert table["mean_score"].max() - table["mean_score"].min() < 5
     assert (table["first_choice_rate"] >= 0.90).all()
+
+
+def test_vectorized_scoring_reproduces_run_2_exactly(result):
+    # Regression check for the Unit 6 performance rewrite: the committed run 2
+    # scores (made by the Unit 5 per-student version) must not change.
+    committed = pd.read_csv(DATA / "readiness_scores.csv")
+    fresh = result.readiness.assign(guidance_flags=result.readiness["guidance_flags"].replace("", float("nan")))
+    pd.testing.assert_frame_equal(fresh.reset_index(drop=True), committed, check_dtype=False)
+
+
+def test_scales_to_2000_students_within_the_g2_budget():
+    import sys
+    sys.path.insert(0, str(DATA.parents[1] / "scripts"))
+    from generate_cohort import generate
+    from rpo_engine.matching import assign
+    from rpo_engine.readiness import score_cohort
+    from rpo_engine.run import AS_OF
+    import time
+
+    t = generate(n_students=2000, n_mentors=100, seed=5910)
+    start = time.perf_counter()
+    assign(t["students"], t["mentors"], score_cohort(t["students"], t["roadmap_steps"], t["progress"], AS_OF))
+    assert time.perf_counter() - start < 5.0
