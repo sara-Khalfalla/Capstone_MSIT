@@ -1,8 +1,9 @@
 """Run the cohort guidance engine (M3) on the synthetic cohort and report.
 
 Scores every student, assigns mentors priority-first, writes
-data/synthetic/readiness_scores.csv and data/synthetic/assignments_engine.csv,
-and prints a comparison with the single-attribute baseline at current
+data/synthetic/readiness_scores.csv, data/synthetic/assignments_engine.csv and
+data/synthetic/assignment_runs.csv (run records with cohort-level measures for
+the admin console), and prints a comparison with the single-attribute baseline at current
 capacity and with tight capacity (every caseload cap cut by 15%).
 
 Usage:
@@ -14,6 +15,8 @@ import json
 import math
 import sys
 from pathlib import Path
+
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
@@ -40,10 +43,25 @@ def comparison(title, students, mentors, readiness, engine_rows):
         print(f"  {label:36}{fmt.format(base[key]):>10}{fmt.format(eng[key]):>10}")
 
 
+def runs_table(r) -> pd.DataFrame:
+    """Run 1 (baseline) stays active; run 2 (engine) is proposed for review (FR-08)."""
+    tiers = r.readiness["tier"].value_counts().reindex(["priority", "check_in", "on_track"], fill_value=0)
+    rows = []
+    for run_id, method, status, table in ((1, "baseline", "active", r.baseline),
+                                          (2, "guidance_engine", "proposed", r.assignments)):
+        m = summarize(table, r.readiness, r.students, r.mentors)
+        m = {k: round(v, 4) if isinstance(v, float) else v for k, v in m.items()}
+        m["tiers"] = {k: int(v) for k, v in tiers.items()}
+        rows.append({"run_id": run_id, "method": method, "status": status,
+                     "as_of": AS_OF.isoformat(), "metrics": json.dumps(m)})
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     r = run_engine(DATA)
     r.readiness.to_csv(DATA / "readiness_scores.csv", index=False)
     r.assignments.drop(columns=["tier", "source"]).to_csv(DATA / "assignments_engine.csv", index=False)
+    runs_table(r).to_csv(DATA / "assignment_runs.csv", index=False)
 
     tiers = r.readiness["tier"].value_counts()
     print(f"Guidance run 2 | as of {AS_OF} | {len(r.students)} students, {len(r.mentors)} mentors")
