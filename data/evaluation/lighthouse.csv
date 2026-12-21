@@ -1,0 +1,7 @@
+run,view,accessibility,best_practices,performance,cls,accessibility_failures
+before fixes,student,97,81,78,0.529,aria-progressbar-name
+before fixes,mentor,91,81,77,0.667,aria-progressbar-name;color-contrast;td-has-header
+before fixes,admin,96,81,68,0.303,color-contrast
+after fixes,student,100,81,78,0.529,
+after fixes,mentor,100,81,77,0.667,
+after fixes,admin,100,81,68,0.303,

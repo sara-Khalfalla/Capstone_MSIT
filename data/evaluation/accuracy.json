@@ -1,0 +1,30 @@
+{
+  "students": 500,
+  "at_risk_students": 50,
+  "spearman_engine": 0.826,
+  "spearman_simple_rule": 0.855,
+  "engine_priority_tier": {
+    "flagged": 46,
+    "true_positives": 25,
+    "precision": 0.543,
+    "recall": 0.5,
+    "f1": 0.521
+  },
+  "simple_rule_under_50pct": {
+    "flagged": 83,
+    "true_positives": 41,
+    "precision": 0.494,
+    "recall": 0.82,
+    "f1": 0.617
+  },
+  "precision_at_50_engine": 0.52,
+  "precision_at_50_simple_rule": 0.68,
+  "drift_scenario": {
+    "decliners": 50,
+    "window_days": 45,
+    "found_in_lowest_100_engine": 0.8,
+    "found_in_lowest_100_simple_rule": 0.58,
+    "engine_priority_tier_recall": 0.66,
+    "simple_rule_under_50pct_recall": 0.68
+  }
+}

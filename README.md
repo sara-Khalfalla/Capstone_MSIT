@@ -44,21 +44,21 @@ Commit messages follow a `type(scope): summary` format, for example `feat(data):
 - [Architecture and module design](docs/design/architecture.md)
 - [Unit 2 proposal](docs/proposal/Unit2_Project_Proposal_and_Planning.docx)
 - [Unit 3 technical report](docs/report/Unit3_Technical_Report.docx)
+- [Deployment and configuration](docs/DEPLOYMENT.md)
 
 ## Running the prototype locally
 
-Requirements: Node.js 22 (LTS), Git, and a free Supabase project.
+Full setup, configuration settings, deployment and rollback are in
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). In short:
 
-1. In Supabase, open **SQL Editor** and run `supabase/migrations/20261208000001_schema.sql`.
-2. Run `supabase/migrations/20261209000001_engagement.sql`, then `supabase/seed/01_reference.sql`, `02_progress.sql`, `03_baseline.sql` and `05_engagement.sql` in that order.
-3. Under **Authentication > Users**, add `student.demo@example.edu`, `mentor.demo@example.edu` and `admin.demo@example.edu` with **Auto Confirm User** ticked, then run `supabase/seed/04_demo_accounts.sql`.
-4. Copy `.env.example` to `.env.local` and paste the project URL and anon key from **Project Settings > API**. Never use the service_role key in the front end.
-5. Install and start:
+1. Create a Supabase project and run every file in `supabase/migrations/` in date order, then the seeds in `supabase/seed/` (01, 02, 03, 05, then 04 after adding the three demo users, then 06).
+2. Copy `.env.example` to `.env.local` and paste the project URL and anon key from **Project Settings > API**. Never use the service_role key in the front end.
+3. Install and start:
 
 ```bash
-npm install
+npm ci
 npm run dev      # http://localhost:5173
-npm test         # access-control tests
+npm test         # access, integration and UI tests
 ```
 
 ## Generating the synthetic cohort
@@ -68,7 +68,7 @@ pip install -r requirements.txt
 python scripts/generate_cohort.py --students 500 --mentors 25 --seed 5910
 python scripts/baseline_assign.py      # baseline mentor assignment (run 1)
 python scripts/run_guidance.py         # guidance engine: readiness scores and assignments (run 2)
-python scripts/build_seed_sql.py       # regenerate supabase/seed/01-03
+python scripts/build_seed_sql.py       # regenerate supabase/seed/01-03 and 06
 python scripts/build_engagement_seed.py  # synthetic contact history (05)
 pytest --cov=rpo_engine --cov-branch   # unit tests with coverage
 ```
@@ -82,7 +82,7 @@ pytest --cov=rpo_engine --cov-branch   # unit tests with coverage
 | 3 | Architecture, requirements, repository, synthetic data | Done (v0.3.0) |
 | 4 | Prototype: sign-in, three roles, roadmap, mentor view, messaging, Match outcome and SOAP guidance, admin engagement view, exports, access tests, deployment | Done (v0.4.0) |
 | 5 | Cohort guidance engine: deadline-weighted readiness score, priority-first matching, unit tests with coverage gate, semantic-version releases | Done (v0.5.0) |
-| 6 | Mentor dashboard and integration | Planned |
+| 6 | Integration: engine output in the database, readiness in the mentor console, admin Guidance tab with run comparison, feature toggle, deployment and configuration guide | Done (v0.6.0) |
 | 7 | Testing, security review, documentation | Planned |
 | 8 | Final report and presentation | Planned |
 

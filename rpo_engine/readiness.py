@@ -23,6 +23,7 @@ import math
 from dataclasses import dataclass
 from datetime import date
 
+import numpy as np
 import pandas as pd
 
 WEIGHTS = {"completion": 0.75, "timeliness": 0.25}
@@ -52,54 +53,89 @@ def tier_for(score: float) -> str:
     return "priority"
 
 
+def _score_rows(rows: pd.DataFrame, as_of: date) -> pd.DataFrame:
+    """Score every student in rows of (student_id, step_id, due_date, status, completed_on).
+
+    One vectorized pass over all progress rows (Unit 6 performance fix: the
+    earlier version looped over students and took about 1.2 s for 500).
+    Returns one row per student with the score, tier and the factor columns.
+    """
+    asof = pd.Timestamp(as_of)
+    due = pd.to_datetime(rows["due_date"])
+    done_on = pd.to_datetime(rows["completed_on"])
+    is_due = due <= asof
+    done = rows["status"].eq("completed")
+    missed = rows["status"].eq("missed") & is_due
+    days = (asof - due).dt.days
+    weight = 1.0 + np.exp(-days.clip(lower=0) / RECENCY_DAYS)
+    upcoming = due.where(~is_due & ~done)
+
+    g = pd.DataFrame({
+        "student_id": rows["student_id"].to_numpy(),
+        "w": weight.where(is_due, 0.0),
+        "w_done": weight.where(is_due & done, 0.0),
+        "due": is_due,
+        "done_due": is_due & done,
+        "on_time": is_due & done & (done_on <= due),
+        "missed": missed,
+        "missed_30": missed & (days <= 30),
+        "next_due": upcoming,
+    }).groupby("student_id", sort=False).agg(
+        w=("w", "sum"), w_done=("w_done", "sum"), due=("due", "sum"), done_due=("done_due", "sum"),
+        on_time=("on_time", "sum"), missed=("missed", "sum"), missed_30=("missed_30", "sum"),
+        next_due=("next_due", "min"))
+
+    # Guards found by the unit tests in Unit 5: nothing due yet scores 100, and a
+    # student with nothing completed gets timeliness 0, never NaN.
+    completion = (g["w_done"] / g["w"]).where(g["w"] > 0, 1.0)
+    timeliness = (g["on_time"] / g["done_due"]).where(g["done_due"] > 0, (g["due"] == 0).astype(float))
+    score = (100 * (WEIGHTS["completion"] * completion + WEIGHTS["timeliness"] * timeliness)).round(2)
+    out = pd.DataFrame({
+        "score": score,
+        "completion": completion.round(3),
+        "timeliness": timeliness.round(3),
+        "due_steps": g["due"].astype(int),
+        "completed_due": g["done_due"].astype(int),
+        "missed": g["missed"].astype(int),
+        "missed_last_30_days": g["missed_30"].astype(int),
+        "days_to_next_deadline": (g["next_due"] - asof).dt.days,
+    })
+    out["tier"] = out["score"].map(tier_for)
+    return out
+
+
+def _factors(row) -> dict:
+    nxt = row.days_to_next_deadline
+    return {
+        "completion": float(row.completion),
+        "timeliness": float(row.timeliness),
+        "due_steps": int(row.due_steps),
+        "completed_due": int(row.completed_due),
+        "missed": int(row.missed),
+        "missed_last_30_days": int(row.missed_last_30_days),
+        "days_to_next_deadline": None if pd.isna(nxt) else int(nxt),
+    }
+
+
 def score_student(steps: pd.DataFrame, as_of: date) -> Readiness:
     """Score one student from rows of (step_id, due_date, status, completed_on)."""
-    due_dates = pd.to_datetime(steps["due_date"]).dt.date
-    done_dates = pd.to_datetime(steps["completed_on"]).dt.date
-    is_due = due_dates <= as_of
-    done = steps["status"].eq("completed")
-
-    due = steps[is_due]
-    days_since = due_dates[is_due].map(lambda d: (as_of - d).days)
-    weights = days_since.map(step_weight)
-
-    completed_due = done[is_due]
-    # Guards found by the unit tests: nothing due yet would divide by zero, and
-    # no completed steps would make timeliness NaN (and NaN fell into "priority").
-    if weights.sum() == 0:
-        completion = 1.0
-    else:
-        completion = float((weights * completed_due).sum() / weights.sum())
-    on_time = done_dates[is_due & done] <= due_dates[is_due & done]
-    if len(on_time):
-        timeliness = float(on_time.mean())
-    else:
-        timeliness = 1.0 if not is_due.any() else 0.0
-
-    score = round(100 * (WEIGHTS["completion"] * completion + WEIGHTS["timeliness"] * timeliness), 2)
-
-    upcoming = due_dates[~is_due & ~done]
-    factors = {
-        "completion": round(completion, 3),
-        "timeliness": round(timeliness, 3),
-        "due_steps": int(is_due.sum()),
-        "completed_due": int(completed_due.sum()),
-        "missed": int((due["status"] == "missed").sum()),
-        "missed_last_30_days": int(((due["status"] == "missed") & (days_since <= 30)).sum()),
-        "days_to_next_deadline": int((min(upcoming) - as_of).days) if len(upcoming) else None,
-    }
-    return Readiness(score, tier_for(score), factors)
+    row = next(_score_rows(steps.assign(student_id="_"), as_of).itertuples())
+    return Readiness(float(row.score), row.tier, _factors(row))
 
 
 def score_cohort(students: pd.DataFrame, roadmap: pd.DataFrame, progress: pd.DataFrame,
                  as_of: date, run_id: int = 2) -> pd.DataFrame:
     """Score every student; returns rows shaped like the readiness_scores table."""
     rows = progress.merge(roadmap[["step_id", "due_date"]], on="step_id", how="left")
-    by_student = dict(tuple(rows.groupby("student_id")))
-    out = []
-    for s in students.itertuples(index=False):
-        r = score_student(by_student[s.student_id], as_of)
-        flags = "visa_sponsorship" if bool(getattr(s, "needs_visa_sponsorship", False)) else ""
-        out.append({"run_id": run_id, "student_id": s.student_id, "score": r.score,
-                    "tier": r.tier, "factors": json.dumps(r.factors), "guidance_flags": flags})
-    return pd.DataFrame(out)
+    scored = _score_rows(rows, as_of)
+    scored = scored.reindex(students["student_id"])
+    visa = (students["needs_visa_sponsorship"].astype(bool) if "needs_visa_sponsorship" in students
+            else pd.Series(False, index=students.index))
+    return pd.DataFrame({
+        "run_id": run_id,
+        "student_id": students["student_id"].to_numpy(),
+        "score": scored["score"].astype(float).to_numpy(),
+        "tier": scored["tier"].to_numpy(),
+        "factors": [json.dumps(_factors(r)) for r in scored.itertuples()],
+        "guidance_flags": np.where(visa.to_numpy(), "visa_sponsorship", ""),
+    })
