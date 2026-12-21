@@ -70,7 +70,7 @@ export function Tabs({ tabs, active, onChange }) {
             ${active === t.id ? 'bg-teal-700 text-white shadow' : 'text-slate-600 hover:bg-slate-100'}`}>
           {t.label}
           {t.badge ? (
-            <span className={`rounded-full px-1.5 text-xs ${active === t.id ? 'bg-white/25' : t.urgent ? 'bg-rose-600 text-white' : 'bg-teal-100 text-teal-800'}`}>{t.badge}</span>
+            <span className={`rounded-full px-1.5 text-xs ${active === t.id ? 'bg-white text-teal-800' : t.urgent ? 'bg-rose-600 text-white' : 'bg-teal-100 text-teal-800'}`}>{t.badge}</span>
           ) : null}
         </button>
       ))}
@@ -130,9 +130,9 @@ export function Pill({ tone = 'slate', children }) {
   return <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
 }
 
-export function ProgressBar({ value, light = false }) {
+export function ProgressBar({ value, light = false, label = 'Roadmap progress' }) {
   return (
-    <div className={`h-2 w-full rounded-full ${light ? 'bg-white/25' : 'bg-slate-200'}`} role="progressbar"
+    <div className={`h-2 w-full rounded-full ${light ? 'bg-white/25' : 'bg-slate-200'}`} role="progressbar" aria-label={label}
       aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
       <div className={`h-2 rounded-full transition-[width] duration-700 ease-out ${light ? 'bg-white' : 'bg-teal-600'}`} style={{ width: `${value}%` }} />
     </div>

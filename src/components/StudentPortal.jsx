@@ -276,7 +276,7 @@ export default function StudentPortal({ profile, onProfileChange }) {
                     <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full text-sm font-semibold ${done === ph.steps.length ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-700'}`}>{ph.phase}</span>
                     <span className="flex-1">
                       <span className="block font-medium text-slate-900">{ph.name}</span>
-                      <span className="mt-1 block w-40"><ProgressBar value={(done / ph.steps.length) * 100} /></span>
+                      <span className="mt-1 block w-40"><ProgressBar value={(done / ph.steps.length) * 100} label={`Phase ${ph.phase} progress`} /></span>
                     </span>
                     <span className="text-sm text-slate-500">{done} of {ph.steps.length}</span>
                     <span className={`text-slate-400 transition-transform ${open ? 'rotate-180' : ''}`}>▾</span>

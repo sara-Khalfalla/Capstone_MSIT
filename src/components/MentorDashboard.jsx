@@ -231,7 +231,7 @@ export default function MentorDashboard({ profile }) {
                 {sel.needs_visa_sponsorship && (
                   <p className="mt-3 rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-900">Guidance flag: needs visa sponsorship. Plan programs that sponsor visas; this never lowers the score.</p>
                 )}
-                <p className="mt-3 text-xs text-slate-400">Score = 75% steps done (recent deadlines count more) + 25% done on time. Priority under 50, check in 50–69, on track 70 and above.</p>
+                <p className="mt-3 text-xs text-slate-500">Score = 75% steps done (recent deadlines count more) + 25% done on time. Priority under 50, check in 50–69, on track 70 and above.</p>
               </Card>
             )}
 
@@ -360,7 +360,7 @@ export default function MentorDashboard({ profile }) {
               <tr>
                 <th className="px-5 py-3">Student</th><th className="hidden px-3 py-3 md:table-cell">Specialty</th>
                 <th className="px-3 py-3">Current stage</th><th className="px-3 py-3">Progress</th><th className="px-3 py-3">{useEngine ? 'Readiness' : 'Status'}</th>
-                <th className="hidden px-3 py-3 sm:table-cell">Last activity</th><th className="w-8" />
+                <th className="hidden px-3 py-3 sm:table-cell">Last activity</th><th className="w-8"><span className="sr-only">Open</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -373,9 +373,9 @@ export default function MentorDashboard({ profile }) {
                     <p className="text-xs text-slate-500">{r.email ?? r.student_id}</p>
                   </td>
                   <td className="hidden whitespace-nowrap px-3 py-3 text-slate-600 md:table-cell">{r.first_choice_specialty ?? '—'}</td>
-                  <td className="px-3 py-3 text-slate-700">{r.private ? <span className="text-slate-400">Not sharing progress</span> : r.stage}</td>
-                  <td className="w-36 px-3 py-3">{r.private ? <span className="text-slate-300">—</span> : (
-                    <div className="flex items-center gap-2"><div className="flex-1"><ProgressBar value={r.pct} /></div><span className="w-9 text-right text-xs font-medium text-slate-600">{r.pct}%</span></div>
+                  <td className="px-3 py-3 text-slate-700">{r.private ? <span className="text-slate-500">Not sharing progress</span> : r.stage}</td>
+                  <td className="w-36 px-3 py-3">{r.private ? <span className="text-slate-500">—</span> : (
+                    <div className="flex items-center gap-2"><div className="flex-1"><ProgressBar value={r.pct} label={`${r.name}: roadmap progress`} /></div><span className="w-9 text-right text-xs font-medium text-slate-600">{r.pct}%</span></div>
                   )}</td>
                   <td className="px-3 py-3">{r.private ? <Pill>Private</Pill> : (
                     <span className="flex items-center gap-2"><Pill tone={tierOf(r).tone}>{tierOf(r).label}</Pill>
@@ -389,7 +389,7 @@ export default function MentorDashboard({ profile }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-slate-500">
           {useEngine
             ? `Readiness from guidance run ${scores.runId}${run?.as_of ? `, as of ${fmtDate(run.as_of)}` : ''}: students most in need are listed first. Priority under 50, check in 50–69, on track 70 and above.`
             : 'Status compares steps completed with steps due so far: on track 70% or more, needs attention 50–69%, overdue under 50%.'}
