@@ -6,6 +6,8 @@ import { Card, Skeleton, Pill, ProgressBar } from './Layout.jsx';
 import MessageThread from './MessageThread.jsx';
 import NotesPanel from './NotesPanel.jsx';
 import { MatchBadge } from './MatchOutcome.jsx';
+import { GUIDANCE_ENABLED } from '../lib/config.js';
+import { TIERS, latestScores, byNeed, explain } from '../lib/guidance.js';
 
 // Status from completion of the steps that were due by today.
 export function studentStatus(doneDue, dueCount) {
@@ -58,6 +60,8 @@ export default function MentorDashboard({ profile }) {
   const [busy, setBusy] = useState(false);
   const [openPhase, setOpenPhase] = useState(null);
   const [notes, setNotes] = useState([]);
+  const [scores, setScores] = useState({ runId: null, byStudent: {} });
+  const [run, setRun] = useState(null);
   const chatRef = useRef(null);
 
   const loadMessages = useCallback(async () => {
@@ -81,6 +85,16 @@ export default function MentorDashboard({ profile }) {
         setProgress(p ?? []);
       }
       loadMessages();
+      if (GUIDANCE_ENABLED) {
+        // Guidance engine output (M3): readiness scores of the students this mentor can see.
+        const [{ data: rs }, { data: runs }] = await Promise.all([
+          supabase.from('readiness_scores').select('run_id, student_id, score, tier, factors'),
+          supabase.from('assignment_runs').select('run_id, method, status, as_of'),
+        ]);
+        const latest = latestScores(rs);
+        setScores(latest);
+        setRun((runs ?? []).find(r => r.run_id === latest.runId) ?? null);
+      }
     })();
   }, [profile.id, loadMessages]);
 
@@ -124,23 +138,28 @@ export default function MentorDashboard({ profile }) {
         stage: (() => { const c = pending.find(x => x.due_date >= today) ?? pending[0]; return c ? `Phase ${c.phase} · ${c.phase_name}` : 'Roadmap complete'; })(),
         next: pending.find(x => x.due_date >= today), overdue: pending.filter(x => x.due_date < today),
         status: studentStatus(doneDue, dueCount), match: matches[s.student_id], lastActivity,
+        readiness: scores.byStudent[s.student_id],
       };
     });
-  }, [contacts, students, progress, msgInfo, stepById, steps, today, dueCount, matches]);
+  }, [contacts, students, progress, msgInfo, stepById, steps, today, dueCount, matches, scores]);
 
-  const counts = useMemo(() => ({
-    all: rows.length,
-    on_track: rows.filter(r => r.status?.id === 'on_track').length,
-    attention: rows.filter(r => r.status?.id === 'attention').length,
-    overdue: rows.filter(r => r.status?.id === 'overdue').length,
-  }), [rows]);
+  // With guidance on, the engine's tier replaces the simple completion rule.
+  const useEngine = GUIDANCE_ENABLED && scores.runId !== null;
+  const tierOf = (r) => (useEngine && r.readiness ? TIERS[r.readiness.tier] : r.status);
+  const CARDS = useEngine
+    ? [['on_track', 'check', 'teal', 'On track'], ['check_in', 'alert', 'amber', 'Check in'], ['priority', 'calendar', 'rose', 'Priority']]
+    : [['on_track', 'check', 'teal', 'On track'], ['attention', 'alert', 'amber', 'Needs attention'], ['overdue', 'calendar', 'rose', 'Overdue']];
 
-  const order = { overdue: 0, attention: 1, on_track: 2 };
+  const counts = { all: rows.length };
+  for (const [id] of CARDS) counts[id] = rows.filter(r => tierOf(r)?.id === id).length;
+
+  const order = { overdue: 0, priority: 0, attention: 1, check_in: 1, on_track: 2 };
   const shown = rows
-    .filter(r => filter === 'all' || r.status?.id === filter)
+    .filter(r => filter === 'all' || tierOf(r)?.id === filter)
     .filter(r => !query.trim() || `${r.name} ${r.email ?? ''} ${r.first_choice_specialty ?? ''}`.toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a, b) => (b.info.urgent - a.info.urgent) || (b.info.unread - a.info.unread)
-      || ((order[a.status?.id] ?? 3) - (order[b.status?.id] ?? 3)) || a.name.localeCompare(b.name));
+      || (useEngine && a.readiness && b.readiness ? byNeed(a.readiness, b.readiness)
+        : (order[tierOf(a)?.id] ?? 3) - (order[tierOf(b)?.id] ?? 3)) || a.name.localeCompare(b.name));
 
   const inbox = rows.filter(r => r.info.unread).sort((a, b) => b.info.urgent - a.info.urgent);
 
@@ -182,7 +201,7 @@ export default function MentorDashboard({ profile }) {
                 <>
                   <p className="mt-1 text-sm text-slate-500">{sel.email} · {sel.applicant_type}{sel.needs_visa_sponsorship ? ' · needs visa sponsorship' : ''} · first choice {sel.first_choice_specialty}, second {sel.second_choice_specialty}</p>
                   <p className="mt-1 text-sm text-slate-700">{sel.stage} · {sel.completed}/{sel.total} steps · <span className="font-semibold">{sel.pct}%</span> · last activity {sel.lastActivity ? fmtDate(sel.lastActivity) : '—'}</p>
-                  <div className="mt-2 flex flex-wrap gap-2"><Pill tone={sel.status.tone}>{sel.status.label}</Pill><MatchBadge outcome={sel.match} />{sel.missed > 0 && <Pill tone="rose">{sel.missed} missed</Pill>}</div>
+                  <div className="mt-2 flex flex-wrap gap-2"><Pill tone={tierOf(sel).tone}>{tierOf(sel).label}{useEngine && sel.readiness ? ` · ${sel.readiness.score.toFixed(0)}` : ''}</Pill><MatchBadge outcome={sel.match} />{sel.missed > 0 && <Pill tone="rose">{sel.missed} missed</Pill>}</div>
                 </>
               )}
             </div>
@@ -199,6 +218,23 @@ export default function MentorDashboard({ profile }) {
 
         <div className="grid gap-5 lg:grid-cols-2">
           <div className="space-y-5">
+            {useEngine && sel.readiness && (
+              <Card title="Readiness" action={<span className="text-xs text-slate-500">Guidance run {scores.runId}{run?.as_of ? ` · as of ${fmtDate(run.as_of)}` : ''}</span>}>
+                <div className="flex items-center gap-4">
+                  <div className={`grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-2xl font-semibold ${{ rose: 'bg-rose-100 text-rose-800', amber: 'bg-amber-100 text-amber-800', teal: 'bg-teal-100 text-teal-800' }[TIERS[sel.readiness.tier].tone]}`}>
+                    {sel.readiness.score.toFixed(0)}
+                  </div>
+                  <ul className="space-y-1 text-sm text-slate-700">
+                    {explain(sel.readiness.factors).map(line => <li key={line}>{line}</li>)}
+                  </ul>
+                </div>
+                {sel.needs_visa_sponsorship && (
+                  <p className="mt-3 rounded-lg bg-sky-50 px-3 py-2 text-xs text-sky-900">Guidance flag: needs visa sponsorship. Plan programs that sponsor visas; this never lowers the score.</p>
+                )}
+                <p className="mt-3 text-xs text-slate-500">Score = 75% steps done (recent deadlines count more) + 25% done on time. Priority under 50, check in 50–69, on track 70 and above.</p>
+              </Card>
+            )}
+
             {!sel.private && (sel.next || sel.overdue.length > 0) && (
               <Card title="Deadlines to follow up">
                 <ul className="space-y-2">
@@ -287,9 +323,9 @@ export default function MentorDashboard({ profile }) {
 
       <div className="stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard icon="users" tone="slate" value={counts.all} label="Assigned students" active={filter === 'all'} onClick={() => setFilter('all')} />
-        <StatCard icon="check" tone="teal" value={counts.on_track} label="On track" active={filter === 'on_track'} onClick={() => setFilter('on_track')} />
-        <StatCard icon="alert" tone="amber" value={counts.attention} label="Needs attention" active={filter === 'attention'} onClick={() => setFilter('attention')} />
-        <StatCard icon="calendar" tone="rose" value={counts.overdue} label="Overdue" active={filter === 'overdue'} onClick={() => setFilter('overdue')} />
+        {CARDS.map(([id, icon, tone, label]) => (
+          <StatCard key={id} icon={icon} tone={tone} value={counts[id]} label={label} active={filter === id} onClick={() => setFilter(id)} />
+        ))}
       </div>
 
       {inbox.length > 0 && (
@@ -323,8 +359,8 @@ export default function MentorDashboard({ profile }) {
             <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-5 py-3">Student</th><th className="hidden px-3 py-3 md:table-cell">Specialty</th>
-                <th className="px-3 py-3">Current stage</th><th className="px-3 py-3">Progress</th><th className="px-3 py-3">Status</th>
-                <th className="hidden px-3 py-3 sm:table-cell">Last activity</th><th className="w-8" />
+                <th className="px-3 py-3">Current stage</th><th className="px-3 py-3">Progress</th><th className="px-3 py-3">{useEngine ? 'Readiness' : 'Status'}</th>
+                <th className="hidden px-3 py-3 sm:table-cell">Last activity</th><th className="w-8"><span className="sr-only">Open</span></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -337,11 +373,14 @@ export default function MentorDashboard({ profile }) {
                     <p className="text-xs text-slate-500">{r.email ?? r.student_id}</p>
                   </td>
                   <td className="hidden whitespace-nowrap px-3 py-3 text-slate-600 md:table-cell">{r.first_choice_specialty ?? '—'}</td>
-                  <td className="px-3 py-3 text-slate-700">{r.private ? <span className="text-slate-400">Not sharing progress</span> : r.stage}</td>
-                  <td className="w-36 px-3 py-3">{r.private ? <span className="text-slate-300">—</span> : (
-                    <div className="flex items-center gap-2"><div className="flex-1"><ProgressBar value={r.pct} /></div><span className="w-9 text-right text-xs font-medium text-slate-600">{r.pct}%</span></div>
+                  <td className="px-3 py-3 text-slate-700">{r.private ? <span className="text-slate-500">Not sharing progress</span> : r.stage}</td>
+                  <td className="w-36 px-3 py-3">{r.private ? <span className="text-slate-500">—</span> : (
+                    <div className="flex items-center gap-2"><div className="flex-1"><ProgressBar value={r.pct} label={`${r.name}: roadmap progress`} /></div><span className="w-9 text-right text-xs font-medium text-slate-600">{r.pct}%</span></div>
                   )}</td>
-                  <td className="px-3 py-3">{r.private ? <Pill>Private</Pill> : <Pill tone={r.status.tone}>{r.status.label}</Pill>}</td>
+                  <td className="px-3 py-3">{r.private ? <Pill>Private</Pill> : (
+                    <span className="flex items-center gap-2"><Pill tone={tierOf(r).tone}>{tierOf(r).label}</Pill>
+                      {useEngine && r.readiness && <span className="text-xs font-medium tabular-nums text-slate-600">{r.readiness.score.toFixed(0)}</span>}</span>
+                  )}</td>
                   <td className="hidden px-3 py-3 text-xs text-slate-500 sm:table-cell">{r.lastActivity ? fmtDate(r.lastActivity) : '—'}</td>
                   <td className="pr-4 text-slate-400">›</td>
                 </tr>
@@ -350,7 +389,12 @@ export default function MentorDashboard({ profile }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-2 text-xs text-slate-400">Status compares steps completed with steps due so far: on track 70% or more, needs attention 50–69%, overdue under 50%. Last contact with any student: {timeAgo(msgs.at(-1)?.created_at)}.</p>
+        <p className="mt-2 text-xs text-slate-500">
+          {useEngine
+            ? `Readiness from guidance run ${scores.runId}${run?.as_of ? `, as of ${fmtDate(run.as_of)}` : ''}: students most in need are listed first. Priority under 50, check in 50–69, on track 70 and above.`
+            : 'Status compares steps completed with steps due so far: on track 70% or more, needs attention 50–69%, overdue under 50%.'}
+          {' '}Last contact with any student: {timeAgo(msgs.at(-1)?.created_at)}.
+        </p>
       </section>
     </div>
   );

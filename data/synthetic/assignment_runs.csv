@@ -1,0 +1,3 @@
+run_id,method,status,as_of,metrics
+1,baseline,active,2026-10-29,"{""assigned"": 500, ""first_choice_rate"": 1.0, ""priority_first_choice_rate"": 1.0, ""max_load_ratio"": 0.9429, ""load_ratio_spread"": 0.2286, ""max_priority_per_mentor"": 5, ""tiers"": {""priority"": 46, ""check_in"": 172, ""on_track"": 282}}"
+2,guidance_engine,proposed,2026-10-29,"{""assigned"": 500, ""first_choice_rate"": 1.0, ""priority_first_choice_rate"": 1.0, ""max_load_ratio"": 0.9429, ""load_ratio_spread"": 0.2286, ""max_priority_per_mentor"": 4, ""tiers"": {""priority"": 46, ""check_in"": 172, ""on_track"": 282}}"
