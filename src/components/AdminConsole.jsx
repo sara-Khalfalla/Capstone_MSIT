@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabase.js';
-import { fmtDateTime, timeAgo, describeAction, daysBetween } from '../lib/format.js';
+import { fmtDate, fmtDateTime, timeAgo, describeAction, daysBetween } from '../lib/format.js';
 import { Card, Hero, Stat, Tabs, Skeleton, Pill } from './Layout.jsx';
 import { MatchBadge } from './MatchOutcome.jsx';
+import { GUIDANCE_ENABLED } from '../lib/config.js';
+import { TIERS, latestScores, byNeed, explain, tierCounts, groupSummary } from '../lib/guidance.js';
 
 const count = (q) => q.then(({ count: n }) => n ?? 0);
 
@@ -36,12 +38,20 @@ export default function AdminConsole() {
         supabase.rpc('admin_engagement'),
         supabase.rpc('admin_user_activity'),
         supabase.from('audit_log').select('*').order('created_at', { ascending: false }).limit(40),
-        supabase.from('students').select('student_id, name'),
+        supabase.from('students').select('student_id, name, applicant_type'),
       ]);
+      // Guidance engine output (M3): every score, and the run records with their measures.
+      const [{ data: rs }, { data: runs }] = GUIDANCE_ENABLED
+        ? await Promise.all([
+            supabase.from('readiness_scores').select('run_id, student_id, score, tier, factors'),
+            supabase.from('assignment_runs').select('*').order('run_id'),
+          ])
+        : [{ data: [] }, { data: [] }];
       const rows = (pairs ?? []).map(r => ({ ...r, status: engagement(r) }));
       setData({
         completed, missed, pending, mentors: mentors ?? [], rows, users: users ?? [], audit: audit ?? [],
         names: Object.fromEntries((studentNames ?? []).map(s => [s.student_id, s.name])),
+        students: studentNames ?? [], scores: latestScores(rs), runs: runs ?? [],
         profiles: Object.fromEntries((users ?? []).map(u => [u.user_id, u])),
       });
     })();
@@ -92,6 +102,7 @@ export default function AdminConsole() {
         { id: 'assignments', label: 'Assignments & contact', badge: noContact, urgent: true },
         { id: 'activity', label: 'Activity' },
         { id: 'overview', label: 'Cohort' },
+        ...(GUIDANCE_ENABLED && data.scores.runId !== null ? [{ id: 'guidance', label: 'Guidance' }] : []),
       ]} />
 
       <div key={tab} className="animate-in">
@@ -198,6 +209,8 @@ export default function AdminConsole() {
           </div>
         )}
 
+        {tab === 'guidance' && <GuidanceTab data={data} />}
+
         {tab === 'overview' && (
           <div className="space-y-6">
             <div className="stagger grid gap-4 sm:grid-cols-4">
@@ -249,6 +262,84 @@ export default function AdminConsole() {
             </Card>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+const pct = (x) => `${Math.round(x * 100)}%`;
+const RUN_ROWS = [
+  ['First-choice specialty', m => pct(m.first_choice_rate)],
+  ['Priority students in first choice', m => pct(m.priority_first_choice_rate)],
+  ['Fullest mentor (share of cap)', m => pct(m.max_load_ratio)],
+  ['Load spread (max − min share)', m => m.load_ratio_spread.toFixed(2)],
+  ['Most priority students, one mentor', m => m.max_priority_per_mentor],
+];
+
+// Guidance tab (M3 + M5): what the engine found, and its proposed run next to the live one.
+function GuidanceTab({ data }) {
+  const { byStudent, runId } = data.scores;
+  const counts = tierCounts(byStudent);
+  const run = data.runs.find(r => r.run_id === runId);
+  const mentorOf = Object.fromEntries(data.rows.map(r => [r.student_id, r.mentor_name]));
+  const first = Object.values(byStudent).sort(byNeed).slice(0, 8);
+  const groups = groupSummary(byStudent, data.students);
+  return (
+    <div className="space-y-6">
+      <div className="stagger grid gap-4 sm:grid-cols-4">
+        <Stat label="Priority" value={counts.priority} hint="Score under 50" tone="rose" />
+        <Stat label="Check in" value={counts.check_in} hint="Score 50–69" tone="amber" />
+        <Stat label="On track" value={counts.on_track} hint="Score 70 and above" tone="teal" />
+        <Stat label="Guidance run" value={runId} hint={run?.as_of ? `Data as of ${fmtDate(run.as_of)}` : ''} />
+      </div>
+
+      <Card flush title="Assignment runs" action={<span className="text-xs text-slate-500">A proposed run changes no one's mentor until it is reviewed and activated</span>}>
+        <table className="w-full text-sm">
+          <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+            <tr><th className="px-5 py-2">Measure</th>{data.runs.map(r => (
+              <th key={r.run_id} className="px-5 py-2">Run {r.run_id} · {r.method === 'baseline' ? 'Baseline' : 'Guidance engine'}{' '}
+                <Pill tone={r.status === 'active' ? 'teal' : 'violet'}>{r.status}</Pill></th>
+            ))}</tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {RUN_ROWS.map(([label, f]) => (
+              <tr key={label}><td className="px-5 py-2 text-slate-700">{label}</td>
+                {data.runs.map(r => <td key={r.run_id} className="px-5 py-2 font-medium tabular-nums text-slate-900">{r.metrics ? f(r.metrics) : '—'}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+
+      <div className="grid gap-6 lg:grid-cols-5">
+        <Card flush title="Students who need support first" className="lg:col-span-3">
+          <table className="w-full text-sm">
+            <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+              <tr><th className="px-5 py-2">Student</th><th className="px-2 py-2">Readiness</th><th className="px-5 py-2">Why</th></tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {first.map(s => (
+                <tr key={s.student_id}>
+                  <td className="px-5 py-2"><p className="font-medium text-slate-900">{data.names[s.student_id] ?? s.student_id}</p>
+                    <p className="text-xs text-slate-500">{mentorOf[s.student_id] ?? '—'}</p></td>
+                  <td className="px-2 py-2"><Pill tone={TIERS[s.tier].tone}>{TIERS[s.tier].label} · {s.score.toFixed(0)}</Pill></td>
+                  <td className="px-5 py-2 text-xs text-slate-600">{explain(s.factors).slice(0, 2).join(' · ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
+        <Card title="Fairness check" className="lg:col-span-2">
+          <p className="mb-3 text-xs text-slate-500">Applicant type and visa need are never inputs to the score. Mean score and priority share should be similar across groups.</p>
+          <table className="w-full text-sm">
+            <thead className="text-left text-xs uppercase tracking-wide text-slate-500"><tr><th className="py-1">Group</th><th className="py-1 text-right">Students</th><th className="py-1 text-right">Mean</th><th className="py-1 text-right">Priority</th></tr></thead>
+            <tbody className="divide-y divide-slate-100">
+              {groups.map(g => (
+                <tr key={g.group}><td className="py-1.5 text-slate-700">{g.group}</td><td className="py-1.5 text-right tabular-nums">{g.students}</td>
+                  <td className="py-1.5 text-right tabular-nums">{g.meanScore.toFixed(1)}</td><td className="py-1.5 text-right tabular-nums">{pct(g.priorityShare)}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </Card>
       </div>
     </div>
   );
