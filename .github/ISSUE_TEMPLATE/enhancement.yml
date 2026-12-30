@@ -1,0 +1,15 @@
+name: Enhancement request
+description: A new feature or a change to an existing one (perfective or adaptive maintenance)
+labels: [enhancement, triage]
+body:
+  - type: dropdown
+    id: kind
+    attributes: { label: Type, options: ["Perfective - users want it", "Adaptive - a rule, date or platform changed"] }
+    validations: { required: true }
+  - type: textarea
+    id: need
+    attributes: { label: Who needs it and why }
+    validations: { required: true }
+  - type: input
+    id: req
+    attributes: { label: Related requirement (FR-xx or NFR-xx), placeholder: FR-07 }

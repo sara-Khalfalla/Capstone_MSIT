@@ -1,0 +1,24 @@
+name: Bug report
+description: Something in RPO does not work as described (corrective maintenance)
+labels: [bug, triage]
+body:
+  - type: dropdown
+    id: role
+    attributes: { label: Role, options: [Student, Mentor, Administrator, Not signed in] }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to reproduce, placeholder: "1. Sign in as ...\n2. Open ...\n3. ..." }
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Expected and actual result }
+    validations: { required: true }
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: ["S1 - data exposed or lost", "S2 - a task cannot be completed", "S3 - works with a workaround", "S4 - cosmetic"]
+    validations: { required: true }
+  - type: markdown
+    attributes: { value: "Do not paste real student data, passwords or keys. RPO uses synthetic data only." }
