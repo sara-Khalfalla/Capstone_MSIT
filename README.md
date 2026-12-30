@@ -45,6 +45,7 @@ Commit messages follow a `type(scope): summary` format, for example `feat(data):
 - [Unit 2 proposal](docs/proposal/Unit2_Project_Proposal_and_Planning.docx)
 - [Unit 3 technical report](docs/report/Unit3_Technical_Report.docx)
 - [Deployment and configuration](docs/DEPLOYMENT.md)
+- [Maintenance plan](docs/MAINTENANCE.md) and [changelog](CHANGELOG.md)
 
 ## Running the prototype locally
 
@@ -83,7 +84,7 @@ pytest --cov=rpo_engine --cov-branch   # unit tests with coverage
 | 4 | Prototype: sign-in, three roles, roadmap, mentor view, messaging, Match outcome and SOAP guidance, admin engagement view, exports, access tests, deployment | Done (v0.4.0) |
 | 5 | Cohort guidance engine: deadline-weighted readiness score, priority-first matching, unit tests with coverage gate, semantic-version releases | Done (v0.5.0) |
 | 6 | Integration: engine output in the database, readiness in the mentor console, admin Guidance tab with run comparison, feature toggle, deployment and configuration guide | Done (v0.6.0) |
-| 7 | Testing, security review, documentation | Planned |
+| 7 | System and acceptance testing, overdue-step fix, maintenance plan (Dependabot, nightly run, issue templates, changelog), project report | Done (v0.7.0) |
 | 8 | Final report and presentation | Planned |
 
 ## Development notes
