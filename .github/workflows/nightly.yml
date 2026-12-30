@@ -32,7 +32,7 @@ jobs:
       - run: python -m pytest --cov=rpo_engine --cov-branch -q
       - run: npm test
       - run: npm audit --omit=dev --audit-level=high
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: guidance-run-seed
           path: supabase/seed/06_guidance_run.sql
