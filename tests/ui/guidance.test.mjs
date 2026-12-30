@@ -54,3 +54,9 @@ test('counts tiers and summarizes groups for the fairness check', () => {
     ['US citizen IMG', 1, 72.5, 0],
   ]);
 });
+
+test('says when steps are past the deadline and not yet done (Unit 7, G3)', () => {
+  const lines = explain({ due_steps: 3, completed_due: 1, timeliness: 1, missed: 0, missed_last_30_days: 0, overdue: 2, days_to_next_deadline: 4 });
+  assert.ok(lines.includes('2 steps past the deadline and not yet done'));
+  assert.ok(!explain({ due_steps: 1, completed_due: 1, timeliness: 1, missed: 0, missed_last_30_days: 0, days_to_next_deadline: 4 }).some(l => l.includes('past the deadline')));
+});

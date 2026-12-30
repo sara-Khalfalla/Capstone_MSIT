@@ -66,6 +66,9 @@ def _score_rows(rows: pd.DataFrame, as_of: date) -> pd.DataFrame:
     is_due = due <= asof
     done = rows["status"].eq("completed")
     missed = rows["status"].eq("missed") & is_due
+    # Unit 7 (G3): a step still pending after its deadline is overdue; reported
+    # separately so a nightly run flags it even before anyone marks it missed.
+    overdue = is_due & ~done & ~rows["status"].eq("missed")
     days = (asof - due).dt.days
     weight = 1.0 + np.exp(-days.clip(lower=0) / RECENCY_DAYS)
     upcoming = due.where(~is_due & ~done)
@@ -79,10 +82,11 @@ def _score_rows(rows: pd.DataFrame, as_of: date) -> pd.DataFrame:
         "on_time": is_due & done & (done_on <= due),
         "missed": missed,
         "missed_30": missed & (days <= 30),
+        "overdue": overdue,
         "next_due": upcoming,
     }).groupby("student_id", sort=False).agg(
         w=("w", "sum"), w_done=("w_done", "sum"), due=("due", "sum"), done_due=("done_due", "sum"),
-        on_time=("on_time", "sum"), missed=("missed", "sum"), missed_30=("missed_30", "sum"),
+        on_time=("on_time", "sum"), missed=("missed", "sum"), missed_30=("missed_30", "sum"), overdue=("overdue", "sum"),
         next_due=("next_due", "min"))
 
     # Guards found by the unit tests in Unit 5: nothing due yet scores 100, and a
@@ -98,6 +102,7 @@ def _score_rows(rows: pd.DataFrame, as_of: date) -> pd.DataFrame:
         "completed_due": g["done_due"].astype(int),
         "missed": g["missed"].astype(int),
         "missed_last_30_days": g["missed_30"].astype(int),
+        "overdue": g["overdue"].astype(int),
         "days_to_next_deadline": (g["next_due"] - asof).dt.days,
     })
     out["tier"] = out["score"].map(tier_for)
@@ -113,6 +118,7 @@ def _factors(row) -> dict:
         "completed_due": int(row.completed_due),
         "missed": int(row.missed),
         "missed_last_30_days": int(row.missed_last_30_days),
+        "overdue": int(row.overdue),
         "days_to_next_deadline": None if pd.isna(nxt) else int(nxt),
     }
 

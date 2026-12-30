@@ -35,6 +35,7 @@ export function explain(f) {
   if (!f.due_steps) return ['Nothing was due yet'];
   const lines = [`Completed ${f.completed_due} of ${plural(f.due_steps, 'step')} due`];
   if (f.missed) lines.push(`Missed ${f.missed}, ${f.missed_last_30_days} of them in the last 30 days`);
+  if (f.overdue) lines.push(`${plural(f.overdue, 'step')} past the deadline and not yet done`);
   if (f.completed_due) lines.push(`${Math.round(f.timeliness * 100)}% of completed steps were on time`);
   lines.push(f.days_to_next_deadline == null ? 'No upcoming deadlines'
     : f.days_to_next_deadline === 0 ? 'Next deadline is today'
