@@ -17,7 +17,7 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.2",
+    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
